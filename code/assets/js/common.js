@@ -151,24 +151,40 @@ function setupRain(root) {
     [40, (n) => `Omg ${n}!`],
     [60, (n) => `${n}?! Binttu is getting full.`],
     [90, (n) => `${n}. You’re a legend, macha.`],
-    [Infinity, (n) => `${n}! Okay, Binttu needs a nap.`]
+    [120, (n) => `${n}! Okay, Binttu needs a nap.`],
+    [160, (n) => `${n}. Nap cancelled. Keep going.`],
+    [200, (n) => `${n}?! BBMP should hire you.`],
+    [250, (n) => `${n}. Binttu has seen things.`],
+    [320, (n) => `${n}! Is this your full-time job now?`],
+    [400, (n) => `${n}. Binttu is calling his mom.`],
+    [500, (n) => `${n}! Certified Bengaluru hero.`],
+    [Infinity, (n) => `${n}. Okay you win. Ayio!`]
   ];
+  const OOPS = ['Oops, missed it!', 'Whoops, all on the floor.', 'Binttu blinked. Zero.', 'Air ball, macha.'];
   const kinds = ['wrap', 'cup', 'bottle'];
-  let total = 0, falling = 0, timer;
-  const say = () => { hint.textContent = SAYS.find(([max]) => total <= max)[1](total); };
+  let total = 0, timer;
   btn.addEventListener('click', () => {
-    const count = 6 + Math.floor(Math.random() * 10);   // 6 to 15 pieces per tap
+    const count = 5 + Math.floor(Math.random() * 10);           // 5 to 14 pieces fly each tap
+    const allMiss = Math.random() < 0.12;                       // sometimes every single one misses
+    let left = count, made = 0, missed = 0;
     setPose(bin, 'wrapper');
     for (let i = 0; i < count; i++) {
       const d = document.createElement('span');
-      d.className = 'drop';
+      const miss = allMiss || Math.random() < 0.2;
+      d.className = 'drop' + (miss ? ' missed' : '');
       d.style.left = (3 + Math.random() * 72) + '%';
       d.style.animationDelay = (i * 0.08).toFixed(2) + 's';
       d.innerHTML = TRASH_SVG[kinds[Math.floor(Math.random() * 3)]];
-      falling++;
-      d.addEventListener('animationend', () => {          // counted only when it actually lands in Binttu
-        d.remove(); total++; falling--; say();
-        if (!falling) { clearTimeout(timer); timer = setTimeout(() => setPose(bin, total % 2 ? 'thumb' : 'self'), 150); }
+      d.addEventListener('animationend', () => {
+        d.remove(); left--;
+        if (miss) missed++; else { made++; total++; }
+        if (!left) {                                            // this tap is done: say how it went
+          const line = SAYS.find(([max]) => total <= max)[1](total);
+          hint.textContent = made === 0 ? OOPS[Math.floor(Math.random() * OOPS.length)] + ` Still ${total}.`
+            : missed ? `+${made}! Oops, ${missed} missed. ${line}` : `+${made}! ${line}`;
+          clearTimeout(timer);
+          timer = setTimeout(() => setPose(bin, made === 0 ? 'shrug' : (total % 2 ? 'thumb' : 'self')), 120);
+        }
       });
       zone.appendChild(d);
     }
@@ -247,12 +263,14 @@ function setupBintuFun() {
 function setupWalker() {
   const spots = [...document.querySelectorAll('.walkable')];
   if (!spots.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // always on the homepage; on other pages only sometimes
+  if (document.body.dataset.page !== 'home' && Math.random() < 0.5) return;
   const sec = spots[Math.floor(Math.random() * spots.length)];   // one random section per visit
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'walker'; btn.setAttribute('aria-label', 'A tiny Binttu wandering by. Tap to say hi.');
   btn.innerHTML = '<img src="assets/img/bintu-idle.png" alt="">';
   const img = btn.querySelector('img');
-  let x = -80, dir = 1, mode = 'walk', speed = 0.9, pause = 0, hop = 0, t = 0, raf = 0, running = false;
+  let x = 0, dir = Math.random() < 0.5 ? 1 : -1, mode = 'walk', speed = 1, pause = 0, hop = 26, t = 0, raf = 0, running = false;
   const W = () => sec.clientWidth;
   function tick() {
     t += 1;
@@ -262,7 +280,7 @@ function setupWalker() {
         x += speed * dir;
         if (Math.random() < 0.004) pause = 60 + Math.random() * 80;              // stops to look around
         if (Math.random() < 0.006 && hop <= 0) hop = 26;                          // little jump
-        if (x > W() + 80 || x < -80) { dir *= -1; x = Math.max(-80, Math.min(W() + 80, x)); }
+        if (x > W() - 70 || x < 6) { dir *= -1; x = Math.max(6, Math.min(W() - 70, x)); }   // turns around at the edges
       }
     } else if (mode === 'flee') {
       x += 9 * dir;
@@ -284,6 +302,8 @@ function setupWalker() {
     }, 500);
   });
   sec.appendChild(btn);
+  x = sec.clientWidth * (0.15 + Math.random() * 0.6);         // pops up somewhere visible with a hop
+  btn.style.transform = `translate(${x}px, 0)`;
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(tick); }
     else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }

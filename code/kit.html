@@ -16,7 +16,7 @@
 <div id="nav-slot"></div>
 <main>
 
-<section class="section kit-hero">
+<section class="section kit-hero no-red">
   <div class="wrap kit-hero-grid">
     <div class="kit-hero-copy reveal">
       <span class="eyebrow">For volunteers</span>
@@ -108,7 +108,7 @@
   </div>
 </section>
 
-<section class="section suit">
+<section class="section suit no-red">
   <div class="wrap suit-in reveal">
     <div class="stack" style="gap:12px">
       <h2>Ready to suit up?</h2>
@@ -136,7 +136,6 @@
     <button class="kit-item reveal" type="button" aria-expanded="false" style="background:${k.bg};color:${k.fg}">
       <span class="top">
         ${k.img ? `<img class="ico photo" src="${k.img}" alt="">` : `<svg class="ico" viewBox="0 0 80 80" aria-hidden="true"><path d="${k.icon}" fill="#FAF6ED" stroke="#010101" stroke-width="3.5" stroke-linejoin="round"/></svg>`}
-        <span class="tag">${k.tag}</span>
       </span>
       <span class="name">${k.name}</span>
       <span class="why">${k.why}</span>
