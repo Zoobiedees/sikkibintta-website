@@ -13,7 +13,7 @@
 </head>
 <body data-page="product">
 <div id="nav-slot"></div>
-<main class="section" style="padding-top:40px">
+<main class="section walkable" style="padding-top:40px">
   <div class="wrap">
     <p class="crumbs"><a href="index.html">Home</a> / <a href="index.html#binventory">BINventory</a> / <b id="crumb"></b></p>
     <div class="pdp">
@@ -43,7 +43,7 @@
           <button class="btn btn-red" type="button" id="add">Add to bin</button>
         </div>
         <p class="warn" id="warn" role="alert">Pick a size first.</p>
-        <div class="stack" style="gap:6px;font-size:16px;border-top:2px solid var(--black);padding-top:16px">
+        <div class="stack" style="gap:6px;border-top:2px solid var(--black);padding-top:16px">
           <p><b>Made to order.</b> Nothing piles up unsold.</p>
           <p><b>Pick up free</b> at an orientation or session, or get it delivered in Bengaluru.</p>
         </div>
@@ -109,7 +109,7 @@
   add.addEventListener('click', () => {
     if (!size) { document.getElementById('warn').classList.add('show'); return; }
     Cart.add(p.id, size, qty);
-    toast(`<img src="assets/img/bintu-thumb.png" alt=""><span><b class="yellow">Ayo!</b> ${qty} × ${p.name} (${size}) is in your bin.</span><a class="btn btn-yellow btn-sm" href="cart.html">Go to your bin</a>`);
+    toast(`<img src="assets/img/bintu-thumb.png" alt=""><span><b class="yellow">Ayio!</b> ${qty} × ${p.name} (${size}) is in your bin.</span><a class="btn btn-yellow btn-sm" href="cart.html">Go to your bin</a>`);
   });
 
   document.getElementById('also').innerHTML = PRODUCTS.filter((x) => x.id !== p.id).map((x) => `

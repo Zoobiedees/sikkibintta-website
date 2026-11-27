@@ -14,7 +14,7 @@ const PRODUCTS = [
     name: 'I Saw That Tee',
     price: 699,
     short: 'Big story on the front, a little “I saw that.” on the back.',
-    desc: 'The whole moment wrapped around you: the flick, the wrapper, the eyes, and Bintu watching from the hem. A small “I saw that.” sits on the back.',
+    desc: 'The whole moment wrapped around you: the flick, the wrapper, the eyes, and Binttu watching from the hem. A small “I saw that.” sits on the back.',
     colour: 'Black',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     photos: ['assets/img/products/saw-tee-1.jpg'],
@@ -36,7 +36,7 @@ const PRODUCTS = [
     name: 'Karma’s a BIN Tote',
     price: 449,
     short: 'Carries your gloves, grabber and water bottle.',
-    desc: 'Bintu pointing at the evidence. Big enough for your volunteer kit, your snacks, and the wrappers you carry home.',
+    desc: 'Binttu pointing at the evidence. Big enough for your volunteer kit, your snacks, and the wrappers you carry home.',
     colour: 'Cream',
     sizes: ['One size'],
     photos: ['assets/img/products/karma-tote-1.jpg', 'assets/img/products/karma-tote-2.jpg', 'assets/img/products/karma-tote-3.jpg'],
@@ -122,12 +122,12 @@ function footerHTML() {
           ${FAQS.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}
         </div>
       </div>
-      <div class="rain-zone" aria-label="A little game: tap to rain trash into Bintu">
-        <button class="rain-btn sikki" type="button"><span class="red">Ayo</span> SikkiBINtta</button>
+      <div class="rain-zone" aria-label="A little game: tap to rain trash into Binttu">
+        <button class="rain-btn sikki" type="button"><span class="red">Ayio</span> SikkiBINtta</button>
         <p class="rain-hint sub">Go on, tap it.</p>
-        <div class="rain-bin"><img src="assets/img/bintu-idle.png" alt="Bintu the bin"></div>
+        <div class="rain-bin"><img src="assets/img/bintu-peek.png" alt="Binttu the bin, peeking"></div>
       </div>
-      <div class="foot-base"><span>Volunteer-run · Yelahanka, Bengaluru</span><span>Bintu is watching. Kindly.</span></div>
+      <div class="foot-base"><span>Volunteer-run · Bengaluru</span><span>Binttu is watching. Kindly.</span></div>
     </div>
   </footer>`;
 }
@@ -142,26 +142,150 @@ const TRASH_SVG = {
 function setupRain(root) {
   const zone = root.querySelector('.rain-zone'); if (!zone) return;
   const btn = zone.querySelector('.rain-btn'), hint = zone.querySelector('.rain-hint'), bin = zone.querySelector('.rain-bin img');
-  let total = 0, timer;
+  // what Binttu says as the pile grows (edit freely)
+  const SAYS = [
+    (n) => `Go on, bin them! ${n} pieces.`,
+    (n) => `${n} pieces, okay okay.`,
+    (n) => `Omg ${n}!`,
+    (n) => `${n}?! Binttu is getting full.`,
+    (n) => `${n}. You’re a legend, macha.`,
+    (n) => `${n}! Okay, Binttu needs a nap.`,
+    (n) => `${n}. Stop, this is beautiful.`
+  ];
+  const kinds = ['wrap', 'cup', 'bottle'];
+  let total = 0, round = 0, timer;
   btn.addEventListener('click', () => {
     zone.querySelectorAll('.drop').forEach((d) => d.remove());
-    const kinds = ['wrap', 'cup', 'bottle'];
-    for (let i = 0; i < 12; i++) {
+    const count = 8 + Math.floor(Math.random() * 13);   // 8 to 20 pieces each time
+    for (let i = 0; i < count; i++) {
       const d = document.createElement('span');
       d.className = 'drop';
-      d.style.left = (4 + ((i * 37) % 70)) + '%';
-      d.style.animationDelay = (i * 0.09) + 's';
-      d.innerHTML = TRASH_SVG[kinds[i % 3]];
+      d.style.left = (3 + Math.random() * 72) + '%';
+      d.style.animationDelay = (i * 0.07 + Math.random() * 0.1).toFixed(2) + 's';
+      d.innerHTML = TRASH_SVG[kinds[Math.floor(Math.random() * 3)]];
       zone.appendChild(d);
     }
-    total += 12;
+    total += count;
     bin.src = 'assets/img/bintu-wrapper.png';
     clearTimeout(timer);
     timer = setTimeout(() => {
-      bin.src = 'assets/img/bintu-thumb.png';
-      hint.textContent = total + ' pieces binned. Again?';
-    }, 1900);
+      bin.src = round % 2 ? 'assets/img/bintu-thumb.png' : 'assets/img/bintu-self.png';
+      hint.textContent = SAYS[Math.min(round, SAYS.length - 1)](total);
+      round++;
+    }, 1700);
   });
+}
+
+/* ---------- every "BIN" in red ---------- */
+function redBins(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (/BIN/.test(n.nodeValue) && !n.parentElement.closest('.red, script, style, title, .no-red') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+  });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((n) => {
+    const frag = document.createDocumentFragment();
+    n.nodeValue.split(/(BIN)/).forEach((part) => {
+      if (part === 'BIN') { const s = document.createElement('span'); s.className = 'red'; s.textContent = 'BIN'; frag.appendChild(s); }
+      else if (part) frag.appendChild(document.createTextNode(part));
+    });
+    n.replaceWith(frag);
+  });
+}
+
+/* ---------- Binttu easter eggs: hover/tap any Binttu ---------- */
+const POSES = ['idle', 'magnify', 'salute', 'point', 'wave', 'shrug', 'self', 'scratch', 'thumb', 'wrapper', 'torch'];
+const SAY = { 4: 'Keep going…', 8: 'Hehe, that tickles', 12: 'Stop tapping so much!', 16: 'Okay okay, I’m awake', 22: 'Binttu needs a break', 30: 'You found the secret. Ayio!' };
+function setupBintuFun() {
+  let taps = 0;
+  const say = (img, text) => {
+    const b = document.createElement('span'); b.className = 'bintu-say'; b.textContent = text;
+    document.body.appendChild(b);
+    const r = img.getBoundingClientRect();
+    b.style.left = Math.max(8, Math.min(window.innerWidth - b.offsetWidth - 8, r.left + r.width * 0.55)) + window.scrollX + 'px';
+    b.style.top = r.top + window.scrollY - b.offsetHeight - 6 + 'px';
+    setTimeout(() => { b.classList.add('bye'); setTimeout(() => b.remove(), 320); }, 1600);
+  };
+  const other = (src) => { let p; do { p = POSES[Math.floor(Math.random() * POSES.length)]; } while (src.includes('bintu-' + p + '.')); return `assets/img/bintu-${p}.png`; };
+  document.querySelectorAll('.bintu-fun').forEach((img) => {
+    img.dataset.home = img.getAttribute('src');
+    img.addEventListener('mouseenter', () => { img.src = other(img.src); });
+    img.addEventListener('mouseleave', () => { img.src = img.dataset.home; });
+    img.addEventListener('click', () => {
+      taps++;
+      img.src = other(img.src);
+      img.classList.remove('boing'); void img.offsetWidth; img.classList.add('boing');
+      if (SAY[taps]) say(img, SAY[taps]);
+    });
+  });
+}
+
+/* ---------- a tiny Binttu wandering along one section's bottom edge ---------- */
+function setupWalker() {
+  const spots = [...document.querySelectorAll('.walkable')];
+  if (!spots.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const sec = spots[Math.floor(Math.random() * spots.length)];   // one random section per visit
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'walker'; btn.setAttribute('aria-label', 'A tiny Binttu wandering by. Tap to say hi.');
+  btn.innerHTML = '<img src="assets/img/bintu-idle.png" alt="">';
+  const img = btn.querySelector('img');
+  let x = -80, dir = 1, mode = 'walk', speed = 0.9, pause = 0, hop = 0, t = 0, raf = 0, running = false;
+  const W = () => sec.clientWidth;
+  function tick() {
+    t += 1;
+    if (mode === 'walk') {
+      if (pause > 0) { pause--; }
+      else {
+        x += speed * dir;
+        if (Math.random() < 0.004) pause = 60 + Math.random() * 80;              // stops to look around
+        if (Math.random() < 0.006 && hop <= 0) hop = 26;                          // little jump
+        if (x > W() + 80 || x < -80) { dir *= -1; x = Math.max(-80, Math.min(W() + 80, x)); }
+      }
+    } else if (mode === 'flee') {
+      x += 9 * dir;
+      if (x > W() + 120 || x < -120) { btn.remove(); cancelAnimationFrame(raf); return; }
+    }
+    const bob = pause > 0 && mode === 'walk' ? 0 : Math.abs(Math.sin(t * (mode === 'flee' ? 0.6 : 0.22))) * 5;
+    const h = hop > 0 ? Math.sin((26 - hop) / 26 * Math.PI) * 22 : 0; if (hop > 0) hop--;
+    const tilt = pause > 0 && mode === 'walk' ? 0 : Math.sin(t * (mode === 'flee' ? 0.6 : 0.22)) * 9;
+    btn.style.transform = `translate(${x}px, ${-(bob + h)}px)`;
+    img.style.transform = `scaleX(${dir}) rotate(${tilt * dir}deg)`;
+    raf = requestAnimationFrame(tick);
+  }
+  btn.addEventListener('click', () => {
+    if (mode === 'flee') return;
+    mode = 'shy'; img.src = 'assets/img/bintu-peek.png';
+    setTimeout(() => {                                                            // gets shy, then runs off
+      mode = 'flee'; img.src = 'assets/img/bintu-wave.png';
+      dir = x > W() / 2 ? 1 : -1;
+    }, 500);
+  });
+  sec.appendChild(btn);
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(tick); }
+    else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
+  }, { rootMargin: '0px 0px -15% 0px' }).observe(sec);
+}
+
+/* ---------- nav: underline the section you're in ---------- */
+function setupActiveNav() {
+  const links = [...document.querySelectorAll('.nav-links a')];
+  const page = document.body.dataset.page;
+  const set = (a) => links.forEach((l) => l.classList.toggle('active', l === a));
+  const base = page === 'kit' ? links.find((a) => a.getAttribute('href') === 'kit.html')
+    : page === 'product' ? links.find((a) => a.getAttribute('href').endsWith('#binventory')) : null;
+  const targets = links.map((a) => {
+    const id = a.getAttribute('href').split('#')[1];
+    const el = id && document.getElementById(id);
+    return el && (page === 'home' || id === 'contact') ? [a, el] : null;
+  }).filter(Boolean);
+  const update = () => {
+    const line = window.innerHeight * 0.35;
+    let cur = null;
+    targets.forEach(([a, el]) => { const r = el.getBoundingClientRect(); if (r.top <= line && r.bottom > line) cur = a; });
+    set(cur || base);
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
 }
 
 /* ---------- toast ---------- */
@@ -180,6 +304,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const footSlot = document.getElementById('footer-slot');
   if (footSlot) footSlot.outerHTML = footerHTML();
   setupRain(document);
+  redBins(document.body);
+  setupBintuFun();
+  setupWalker();
+  setupActiveNav();
   updateBinCount();
 
   const nav = document.querySelector('.nav');

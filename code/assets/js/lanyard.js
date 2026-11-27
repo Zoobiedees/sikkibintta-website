@@ -45,6 +45,9 @@
       } else {
         ctx.fillStyle = '#010101';                                          // the black back of the lanyard
         ctx.fillRect(x, y - h / 2, step + 0.6, h);
+        ctx.fillStyle = 'rgba(250,246,237,0.55)';                           // thin edges so it shows on dark sections
+        ctx.fillRect(x, y - h / 2, step + 0.6, 1.5);
+        ctx.fillRect(x, y + h / 2 - 1.5, step + 0.6, 1.5);
         ctx.fillStyle = `rgba(255,255,255,${Math.abs(twist) * 0.08})`;
         ctx.fillRect(x, y - h / 2, step + 0.6, h * 0.3);
       }

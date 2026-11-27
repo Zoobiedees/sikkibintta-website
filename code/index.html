@@ -15,13 +15,14 @@
 <body data-page="home">
 
 <!-- ============ INTRO GAME ============ -->
-<section class="intro" id="intro" aria-label="Intro game: help Bintu bin the trash">
+<section class="intro" id="intro" aria-label="Intro game: help Binttu bin the trash">
   <div class="intro-stage">
     <img class="piece p-sikki" src="assets/img/w-sikki.png" alt="">
     <img class="piece p-bin" src="assets/img/w-bin.png" alt="BIN">
     <img class="piece p-tta" src="assets/img/w-tta.png" alt="">
-    <span class="ayo sikki" aria-hidden="true">Ayo</span>
-    <img class="bintu" src="assets/img/bintu-wave.png" alt="Bintu, the SikkiBINtta bin">
+    <span class="ayio sikki" aria-hidden="true">Ayio</span>
+    <img class="final-logo" src="assets/img/logo.png" alt="Ayio SikkiBINtta">
+    <img class="bintu" src="assets/img/bintu-wave.png" alt="Binttu, the SikkiBINtta bin">
     <p class="hint sub">Pick up the trash and put it in the dustbin.</p>
   </div>
   <div class="intro-top">
@@ -59,7 +60,7 @@
 <div class="lanyard-band" role="img" aria-label="A SikkiBINtta lanyard curving across the table"><canvas></canvas></div>
 
 <!-- ============ WHO WE ARE ============ -->
-<section class="who" id="who">
+<section class="who walkable" id="who">
   <div class="wrap who-grid">
     <div class="who-copy reveal">
       <span class="eyebrow plain on-dark">Who we are</span>
@@ -83,20 +84,20 @@
 </section>
 
 <!-- ============ WHAT WE DO ============ -->
-<section class="section" id="what">
+<section class="section walkable" id="what">
   <div class="wrap">
     <div class="what-head reveal">
       <div class="stack">
         <span class="eyebrow plain blue">What we do</span>
         <h2 class="h2">Here's how it goes down</h2>
       </div>
-      <img src="assets/img/bintu-point.png" alt="">
+      <img class="bintu-fun" src="assets/img/bintu-magnify.png" alt="Binttu with a magnifying glass">
     </div>
     <div class="steps">
       <article class="step reveal"><img src="assets/img/step-1.png" alt="A hand flicking a wrapper"><div class="step-body"><h3>01 THE FLICK</h3><p>Someone casually tosses a wrapper onto the footpath.</p></div></article>
       <article class="step reveal"><img src="assets/img/step-2.png" alt="A crumpled wrapper"><div class="step-body"><h3>02 THE DROP</h3><p>It lands. Usually, that's the end of the story. Not this time.</p></div></article>
       <article class="step reveal"><img src="assets/img/step-3.png" alt="Wide eyes noticing"><div class="step-body"><h3>03 THE CATCH</h3><p>A volunteer nearby sees it happen and says something.</p><p class="bubble">Macha, you dropped this.</p></div></article>
-      <article class="step reveal"><img src="assets/img/step-4.png" alt="A hand pointing the way"><div class="step-body"><h3>04 THE NUDGE</h3><p>They point to the nearest bin that actually works.</p><p class="bubble">Ayo, the bin’s right there.</p></div></article>
+      <article class="step reveal"><img src="assets/img/step-4.png" alt="A hand pointing the way"><div class="step-body"><h3>04 THE NUDGE</h3><p>They point to the nearest bin that actually works.</p><p class="bubble">Ayio, the bin’s right there.</p></div></article>
       <article class="step reveal"><img src="assets/img/step-5.png" alt="A wrapper going into the bin"><div class="step-body"><h3>05 THE BINale</h3><p>They bin their litter. Everyone gets on with their day.</p><p class="bubble">Thanks, guru!</p></div></article>
     </div>
     <p class="sub tagline reveal">No fines. No shaming. Just a nudge and a <span class="red">BIN.</span></p>
@@ -104,7 +105,7 @@
 </section>
 
 <!-- ============ MISSION ============ -->
-<section class="section mission" id="mission">
+<section class="section mission walkable" id="mission">
   <div class="wrap">
     <div class="mv">
       <div class="mv-card reveal">
@@ -124,7 +125,7 @@
         <h2 class="h2">What you're in for</h2>
         <p>No experience needed. Everyone starts with an orientation, you're always paired up, and you can step back anytime.</p>
         <a class="btn btn-yellow" href="kit.html" style="align-self:flex-start">See the volunteer kit</a>
-        <div class="bintu-disc"><img src="assets/img/bintu-wave.png" alt="Bintu waving hello"></div>
+        <div class="bintu-disc"><img class="bintu-fun" src="assets/img/bintu-salute.png" alt="Binttu saluting"></div>
       </div>
       <ol class="journey">
         <li class="reveal"><span class="n">1</span><div><b>Sign up</b><span>Leave your name, number, when you’re free and a preferred orientation date.</span></div></li>
@@ -138,7 +139,7 @@
 </section>
 
 <!-- ============ VOLUNTEER ============ -->
-<section class="volunteer" id="volunteer">
+<section class="volunteer walkable" id="volunteer">
   <div class="wrap">
     <div class="vol-head reveal">
       <span class="eyebrow">Join as a volunteer</span>
@@ -158,11 +159,9 @@
         <form class="form" id="vol-form">
           <h3 class="h3">Count me in</h3>
           <p class="note">Every volunteer starts with an orientation. You'll know exactly what to do before you step out, so you're never left on the street figuring it out alone.</p>
-          <label class="field">Your name<input name="name" required autocomplete="name" placeholder="Bintu"></label>
+          <label class="field">Your name<input name="name" required autocomplete="name" placeholder="Binttu"></label>
           <label class="field">Phone or email<input name="contact" required placeholder="sikkibintta@gmail.com"></label>
-          <label class="field">Where in Bengaluru?
-            <select name="area"><option>Yelahanka</option><option>Somewhere else in Bengaluru</option></select>
-          </label>
+          <label class="field">Where in Bengaluru?<input name="area" required placeholder="Yelahanka"></label>
           <fieldset class="checks">
             <legend>When are you free?</legend>
             <label class="check"><input type="checkbox" name="free" value="weekday-evenings">Weekday evenings</label>
@@ -175,8 +174,8 @@
           <p class="muted">Prototype: this form doesn't save anything yet.</p>
         </form>
         <div class="form-done" aria-live="polite">
-          <img src="assets/img/bintu-thumb.png" alt="Bintu giving a thumbs up">
-          <p class="h3"><span class="red">Ayo</span> SikkiBINtta!</p>
+          <img class="bintu-fun" src="assets/img/bintu-thumb.png" alt="Binttu giving a thumbs up">
+          <p class="h3"><span class="red">Ayio</span> SikkiBINtta!</p>
           <p>You're in. We'll message you to confirm your orientation date.</p>
         </div>
       </div>
@@ -185,7 +184,7 @@
 </section>
 
 <!-- ============ BINVENTORY ============ -->
-<section class="section" id="binventory">
+<section class="section walkable" id="binventory">
   <div class="wrap">
     <div class="shop-head reveal">
       <div class="stack">
@@ -193,7 +192,7 @@
         <h2 class="h2"><span class="red">BIN</span>ventory</h2>
         <p>Wear the campaign. Everything is made to order, so nothing piles up in a warehouse.</p>
       </div>
-      <img src="assets/img/bintu-wrapper.png" alt="">
+      <img class="bintu-fun" src="assets/img/bintu-wrapper.png" alt="Binttu holding a wrapper">
     </div>
     <div class="products" id="products"></div>
   </div>
@@ -210,6 +209,7 @@
   const box = document.getElementById('word-box'), splitBtn = document.getElementById('split-btn');
   splitBtn.addEventListener('click', () => {
     const on = box.classList.toggle('split');
+    if (!on) { box.classList.remove('joined'); void box.offsetWidth; box.classList.add('joined'); }
     splitBtn.textContent = on ? 'Put it back together' : 'What does the name mean?';
     splitBtn.setAttribute('aria-pressed', on);
   });

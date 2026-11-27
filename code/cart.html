@@ -13,7 +13,7 @@
 </head>
 <body data-page="cart">
 <div id="nav-slot"></div>
-<main class="section">
+<main class="section walkable">
   <div class="wrap">
     <div class="cart-head">
       <div class="stack" style="gap:12px">
@@ -21,7 +21,7 @@
         <h1 class="h2">Your <span class="red">bin</span></h1>
         <p id="subline"></p>
       </div>
-      <img class="bob" id="cart-bintu" src="assets/img/bintu-wrapper.png" alt="Bintu">
+      <img class="bob" id="cart-bintu" src="assets/img/bintu-wrapper.png" alt="Binttu">
     </div>
     <div id="cart"></div>
   </div>
@@ -40,13 +40,13 @@
     const sl = document.getElementById('subline'), bintu = document.getElementById('cart-bintu');
     if (placed) {
       sl.textContent = 'All sorted.'; bintu.src = 'assets/img/bintu-thumb.png';
-      root.innerHTML = `<div class="placed"><img src="assets/img/bintu-thumb.png" alt=""><p class="h2"><span class="yellow">Ayo</span> SikkiBINtta!</p><p>Order in. It's made to order, so we'll message you when it's ready.</p><p class="muted">Exhibition demo: no order was placed and nothing was paid.</p><a class="btn btn-yellow" href="index.html#binventory">Back to the BINventory</a></div>`;
-      return;
+      root.innerHTML = `<div class="placed"><img src="assets/img/bintu-thumb.png" alt=""><p class="h2"><span class="yellow">Ayio</span> SikkiBINtta!</p><p>Order in. It's made to order, so we'll message you when it's ready.</p><p class="muted">Exhibition demo: no order was placed and nothing was paid.</p><a class="btn btn-yellow" href="index.html#binventory">Back to the BINventory</a></div>`;
+      redBins(root); return;
     }
     if (!count) {
       sl.textContent = 'Nothing in here yet.'; bintu.src = 'assets/img/bintu-scratch.png';
       root.innerHTML = `<div class="empty"><img src="assets/img/bintu-scratch.png" alt=""><p class="h3">Your bin's empty.</p><p>Rare, for a bin.</p><a class="btn btn-red" href="index.html#binventory">Browse the BINventory</a></div>`;
-      return;
+      redBins(root); return;
     }
     sl.textContent = count + (count === 1 ? ' thing' : ' things') + ' waiting to be binned.';
     bintu.src = 'assets/img/bintu-wrapper.png';
@@ -86,6 +86,7 @@
       const all = Cart.read(); all.splice(+b.dataset.toss, 1); Cart.write(all); render();
     }));
     root.querySelectorAll('input[name=ship]').forEach((r) => r.addEventListener('change', () => { pickup = r.value === 'pickup'; render(); }));
+    redBins(root);
     document.getElementById('checkout').addEventListener('click', () => { placed = true; Cart.write([]); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
   render();

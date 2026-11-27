@@ -27,11 +27,11 @@
         <a class="btn btn-outline on-dark" href="#session">What a session looks like</a>
       </div>
     </div>
-    <div class="kit-hero-art reveal"><div class="disc"><img src="assets/img/bintu-salute.png" alt="Bintu saluting, ready for duty"></div></div>
+    <div class="kit-hero-art reveal"><div class="disc"><img class="bintu-fun" src="assets/img/bintu-salute.png" alt="Binttu saluting, ready for duty"></div></div>
   </div>
 </section>
 
-<section class="section" id="kit">
+<section class="section walkable" id="kit">
   <div class="wrap">
     <div class="stack reveal" style="gap:12px;max-width:760px">
       <span class="eyebrow plain blue">What you get</span>
@@ -42,7 +42,7 @@
   </div>
 </section>
 
-<section class="section session" id="session">
+<section class="section walkable session" id="session">
   <div class="wrap">
     <div class="stack reveal" style="gap:12px">
       <span class="eyebrow plain on-dark">What to expect</span>
@@ -64,13 +64,13 @@
   </div>
 </section>
 
-<section class="section" id="rules">
+<section class="section walkable" id="rules">
   <div class="wrap rules-grid">
     <div class="rules-copy reveal">
       <span class="eyebrow plain red">Keeping it kind</span>
       <h2 class="h2">Your street rules</h2>
       <p>Five things every volunteer sticks to. They keep you safe, and they keep the moment friendly.</p>
-      <img src="assets/img/bintu-magnify.png" alt="">
+      <img class="bintu-fun" src="assets/img/bintu-magnify.png" alt="Binttu with a magnifying glass">
     </div>
     <ol class="rules">
       <li class="reveal"><span class="n">1</span><div><b>Only if you saw it drop</b><span>No guessing, no assuming. If you didn’t see it happen, you don’t say anything.</span></div></li>
@@ -82,7 +82,7 @@
   </div>
 </section>
 
-<section class="section lines" id="lines">
+<section class="section walkable lines" id="lines">
   <div class="wrap lines-grid">
     <div class="lines-copy reveal">
       <span class="eyebrow plain on-dark">Cheat sheet</span>
@@ -91,13 +91,13 @@
       <button class="btn btn-yellow" type="button" id="next-line" style="align-self:flex-start">Give me another line</button>
     </div>
     <div class="lines-show reveal">
-      <img src="assets/img/bintu-wave.png" alt="">
       <p class="line-bubble" id="line" aria-live="polite">“Macha, you dropped this.”</p>
+      <div class="disc-sm"><img class="bintu-fun" src="assets/img/bintu-wave.png" alt="Binttu waving"></div>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="section walkable">
   <div class="wrap">
     <h2 class="h2 reveal">What's in it for you</h2>
     <div class="gets">
@@ -129,9 +129,7 @@
     { name: 'Reusable tote', tag: 'Always', bg: 'var(--yellow)', fg: 'var(--black)', img: 'assets/img/products/karma-tote-1.jpg', why: 'Carries your gloves, grabber, water and guide. One bag you keep using, not another one to throw away.' },
     { name: 'Lanyard + ID card', tag: 'Always', bg: 'var(--blue)', fg: 'var(--cream)', img: 'assets/img/idcard-front.jpg', why: 'Says VOLUNTEER, big and clear. It shows who you are. It doesn’t make you an official or give you any authority.' },
     { name: 'Pocket guide', tag: 'Always', bg: 'var(--white)', fg: 'var(--black)', icon: 'M16 14 L52 10 L60 66 L24 72 Z M24 26 L50 23 M26 38 L52 35 M28 50 L48 48', why: 'Cue cards with what to say, when to step back and what to skip. There’s a digital copy on your phone too.' },
-    { name: 'Gloves + grabber', tag: 'When needed', bg: 'var(--black)', fg: 'var(--cream)', icon: 'M14 70 L56 20 L62 12 L70 16 L64 24 L60 22 L18 74 Z M8 60 L20 72', why: 'Only for small, safe things like wrappers. Never anything sharp, wet, hot, glass or unknown. If in doubt, skip it.' },
-    { name: 'Reveal card', tag: 'Optional', bg: 'var(--yellow)', fg: 'var(--black)', icon: 'M12 12 L68 12 L68 68 L12 68 Z M24 40 Q40 24 56 40 Q40 56 24 40 Z', why: 'A playful card you can flash in the moment, like a little “saw that”. A wink, never a ticket or a fine.' },
-    { name: 'Hip pouch', tag: 'Optional', bg: 'var(--red)', fg: 'var(--cream)', icon: 'M8 30 L72 30 L66 62 L14 62 Z M8 30 Q40 18 72 30 M36 44 L44 44', why: 'Keeps your hands free and your stuff close, so you’re never juggling things on the footpath.' }
+    { name: 'Gloves + grabber', tag: 'When needed', bg: 'var(--black)', fg: 'var(--cream)', icon: 'M14 70 L56 20 L62 12 L70 16 L64 24 L60 22 L18 74 Z M8 60 L20 72', why: 'Only for small, safe things like wrappers. Never anything sharp, wet, hot, glass or unknown. If in doubt, skip it.' }
   ];
   const grid = document.getElementById('kit-grid');
   grid.innerHTML = KIT.map((k, i) => `
@@ -147,7 +145,7 @@
   grid.querySelectorAll('.kit-item').forEach((b) => b.addEventListener('click', () => {
     const open = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', open);
-    b.querySelector('.more').textContent = open ? 'Got it, close' : 'Why it’s in the kit';
+    b.querySelector('.more').textContent = open ? 'Seri macha' : 'Why it’s in the kit';
   }));
 
   /* ---- session steps ---- */
@@ -171,6 +169,7 @@
     document.getElementById('s-text').textContent = text;
     const im = document.getElementById('s-img'); im.src = `assets/img/${img}.png`; im.style.animation = 'none'; void im.offsetWidth; im.style.animation = 'pop .4s both';
     document.getElementById('s-next').textContent = cur === STEPS.length - 1 ? 'Start over' : 'Next step';
+    document.getElementById('s-prev').hidden = cur === 0;
   };
   tabs.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => show(i)));
   document.getElementById('s-prev').addEventListener('click', () => show(cur - 1));
@@ -178,7 +177,7 @@
   show(0);
 
   /* ---- what to say ---- */
-  const LINES = ['Macha, you dropped this.', 'Yours, I think?', 'Ayo, the bin’s right there.', 'No bin nearby? Hold on to it till the next one.', 'Thanks, guru!'];
+  const LINES = ['Macha, you dropped this.', 'Yours, I think?', 'Ayio, the bin’s right there.', 'No bin nearby? Hold on to it till the next one.', 'Thanks, guru!'];
   let li = 0;
   const line = document.getElementById('line');
   document.getElementById('next-line').addEventListener('click', () => {
