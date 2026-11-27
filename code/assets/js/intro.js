@@ -49,7 +49,8 @@
     for (let i = 0; i < 6; i++) {
       lh = lw * LOGO.aspect;
       body = LOGO.bin[1] * lw * 0.74;
-      ly = Math.max(H * 0.56 - lh / 2, hintBottom + GAP + body * TALLEST - lh * 0.07);
+      // during the game Binttu stands on the ground line (BIN is gone), so check the gap there
+      ly = Math.max(H * 0.56 - lh / 2, hintBottom + GAP + body * TALLEST - lh * 0.9);
       if (ly + lh < H - 150) break;
       lw *= 0.88;   // short screens: shrink the logo until it fits
     }
@@ -59,7 +60,8 @@
     const s = piece('sikki'), b = piece('bin'), t = piece('tta');
     const ground = ly + lh * 0.9;
     const gx = Math.min(W - body - 16, t.x + t.w + 24);
-    return { W, H, lw, lh, lx, ly, s, b, t, body, landBottom, ground, gx, startX: W + 80, landX: b.x + (b.w - body) / 2, centreShift: W / 2 - (b.x + b.w / 2) };
+    const landX = b.x + (b.w - body) / 2;
+    return { W, H, lw, lh, lx, ly, s, b, t, body, landBottom, ground, gx, startX: W + 80, landX, centreShift: W / 2 - (landX + body / 2) };
   }
 
   function placePieces(shift) {
@@ -72,13 +74,13 @@
   // final line: "Ayio" + full logo, centred together
   function placeFinale() {
     const fw = g.W < 600 ? g.W * 0.66 : Math.min(g.W * 0.52, 660), fh = fw * 495 / 1400;
-    ayio.style.fontSize = fw * 0.18 + 'px';
+    ayio.style.fontSize = fw * 0.14 + 'px';
     const aw = ayio.offsetWidth, gap = fw * 0.04;
     const total = aw + gap + fw;
     const x0 = (g.W - total) / 2, top = g.H * 0.46 - fh / 2;
     finalLogo.style.width = fw + 'px';
     finalLogo.style.transform = `translate(${x0 + aw + gap}px, ${top}px)`;
-    ayio.style.transform = `translate(${x0}px, ${top + fh * 0.62 - ayio.offsetHeight / 2}px)`;
+    ayio.style.transform = `translate(${x0}px, ${top + fh * 0.66 - ayio.offsetHeight / 2}px)`;
   }
 
   function setPose(name) { if (pose !== name) { pose = name; bintu.src = POSE[name][0]; } }
@@ -97,8 +99,14 @@
     if (t < T.land) { const p = (t - T.crouch) / (T.land - T.crouch); return [lerp(g.gx, g.landX, p), lerp(g.ground, g.landBottom, p) - 240 * 4 * p * (1 - p), -18 * Math.sin(p * Math.PI), 0.95, 1.08]; }
     if (t < T.settle) return [g.landX, g.landBottom, 0, 1.14, 0.84];
     // little idle bounce while waiting on BIN
-    const b = t < T.scatter ? Math.abs(Math.sin((t - T.settle) * 4)) * 4 : 0;
-    return [g.landX, g.landBottom - b, 0, 1, 1];
+    if (t < T.scatter) return [g.landX, g.landBottom - Math.abs(Math.sin((t - T.settle) * 4)) * 4, 0, 1, 1];
+    // BIN disappears: Binttu hops down to the ground and slides to the centre
+    const p = ease((t - T.scatter) / (T.centred - T.scatter));
+    const x = g.landX + g.centreShift * p;
+    const y = lerp(g.landBottom, g.ground, p) - Math.sin(p * Math.PI) * 60;
+    const land = t > T.centred && t < T.centred + 0.25;
+    const gulp = state.gulpAt && t - state.gulpAt < 0.3;
+    return [x, y, 0, land || gulp ? 1.12 : 1, land || gulp ? 0.86 : 1];
   }
 
   function spawn() {
@@ -121,8 +129,8 @@
   }
 
   function binRect() {
-    const s = stage.getBoundingClientRect(), b = bintu.getBoundingClientRect(), l = P.bin.getBoundingClientRect();
-    return { x: Math.min(b.left, l.left) - s.left, y: b.top - s.top, w: Math.max(b.right, l.right) - Math.min(b.left, l.left), h: l.bottom - b.top };
+    const s = stage.getBoundingClientRect(), b = bintu.getBoundingClientRect();
+    return { x: b.left - s.left, y: b.top - s.top, w: b.width, h: b.height };
   }
   const hit = (it, br) => { const cx = it.x + 60, cy = it.y + 55; return cx > br.x - 10 && cx < br.x + br.w + 10 && cy > br.y - 40 && cy < br.y + br.h * 0.6; };
 
@@ -158,7 +166,7 @@
 
   function bin(it) {
     it.binned = true; it.el.classList.add('binned');
-    P.bin.classList.remove('squash'); void P.bin.offsetWidth; P.bin.classList.add('squash');
+    state.gulpAt = (performance.now() - t0) / 1000;
     const done = items.filter((i) => i.binned).length;
     score.textContent = done + '/3 in the bin';
     if (done === items.length) win(); else setPose('hold');
@@ -193,17 +201,16 @@
     if (!state.landed && t >= T.land) { state.landed = true; setPose('idle'); P.bin.classList.remove('show'); P.bin.classList.add('squash'); }
     if (!state.scattered && t >= T.scatter) {
       state.scattered = true; intro.classList.add('scattered');
-      P.sikki.className = 'piece p-sikki poof'; P.tta.className = 'piece p-tta poof';
+      P.sikki.className = 'piece p-sikki poof'; P.tta.className = 'piece p-tta poof'; P.bin.className = 'piece p-bin poof';
       items = spawn();
     }
     if (!state.playing && !state.won && t >= T.hint) { state.playing = true; intro.classList.add('playing'); }
     if (state.won && !state.finale && t >= state.wonAt + T.finale) { state.finale = true; placeFinale(); intro.classList.add('finale'); }
 
-    const shift = t >= T.scatter ? g.centreShift * ease((t - T.scatter) / (T.centred - T.scatter)) : 0;
     if (t < T.land) setPose('wave');
     const [x, bottom, r, sx, sy] = bintuAt(t);
-    drawBintu(x + (t >= T.land ? shift : 0), bottom, r, sx, sy);
-    placePieces(shift);
+    drawBintu(x, bottom, r, sx, sy);
+    placePieces(0);
     physics();
     raf = requestAnimationFrame(frame);
   }

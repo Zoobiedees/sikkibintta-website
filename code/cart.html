@@ -45,7 +45,7 @@
     }
     if (!count) {
       sl.textContent = 'Nothing in here yet.'; bintu.src = 'assets/img/bintu-scratch.png';
-      root.innerHTML = `<div class="empty"><img src="assets/img/bintu-scratch.png" alt=""><p class="h3">Your bin's empty.</p><p>Rare, for a bin.</p><a class="btn btn-red" href="index.html#binventory">Browse the BINventory</a></div>`;
+      root.innerHTML = `<div class="empty"><img src="assets/img/bintu-scratch.png" alt=""><p class="h3">Your bin's empty.</p><p>Rare, for a bin.</p><a class="btn btn-red" href="index.html#binventory">View merch</a></div>`;
       redBins(root); return;
     }
     sl.textContent = count + (count === 1 ? ' thing' : ' things') + ' waiting to be binned.';

@@ -142,44 +142,43 @@ const TRASH_SVG = {
 function setupRain(root) {
   const zone = root.querySelector('.rain-zone'); if (!zone) return;
   const btn = zone.querySelector('.rain-btn'), hint = zone.querySelector('.rain-hint'), bin = zone.querySelector('.rain-bin img');
-  // what Binttu says as the pile grows (edit freely)
+  const initBin = () => setPose(bin, 'peek');
+  if (bin.complete) initBin(); else bin.addEventListener('load', initBin, { once: true });
+  // what Binttu says as the pile grows (edit freely). [up to this many pieces, line]
   const SAYS = [
-    (n) => `Go on, bin them! ${n} pieces.`,
-    (n) => `${n} pieces, okay okay.`,
-    (n) => `Omg ${n}!`,
-    (n) => `${n}?! Binttu is getting full.`,
-    (n) => `${n}. You’re a legend, macha.`,
-    (n) => `${n}! Okay, Binttu needs a nap.`,
-    (n) => `${n}. Stop, this is beautiful.`
+    [10, (n) => `Go on, bin them! ${n} in.`],
+    [25, (n) => `${n} pieces, okay okay.`],
+    [40, (n) => `Omg ${n}!`],
+    [60, (n) => `${n}?! Binttu is getting full.`],
+    [90, (n) => `${n}. You’re a legend, macha.`],
+    [Infinity, (n) => `${n}! Okay, Binttu needs a nap.`]
   ];
   const kinds = ['wrap', 'cup', 'bottle'];
-  let total = 0, round = 0, timer;
+  let total = 0, falling = 0, timer;
+  const say = () => { hint.textContent = SAYS.find(([max]) => total <= max)[1](total); };
   btn.addEventListener('click', () => {
-    zone.querySelectorAll('.drop').forEach((d) => d.remove());
-    const count = 8 + Math.floor(Math.random() * 13);   // 8 to 20 pieces each time
+    const count = 6 + Math.floor(Math.random() * 10);   // 6 to 15 pieces per tap
+    setPose(bin, 'wrapper');
     for (let i = 0; i < count; i++) {
       const d = document.createElement('span');
       d.className = 'drop';
       d.style.left = (3 + Math.random() * 72) + '%';
-      d.style.animationDelay = (i * 0.07 + Math.random() * 0.1).toFixed(2) + 's';
+      d.style.animationDelay = (i * 0.08).toFixed(2) + 's';
       d.innerHTML = TRASH_SVG[kinds[Math.floor(Math.random() * 3)]];
+      falling++;
+      d.addEventListener('animationend', () => {          // counted only when it actually lands in Binttu
+        d.remove(); total++; falling--; say();
+        if (!falling) { clearTimeout(timer); timer = setTimeout(() => setPose(bin, total % 2 ? 'thumb' : 'self'), 150); }
+      });
       zone.appendChild(d);
     }
-    total += count;
-    bin.src = 'assets/img/bintu-wrapper.png';
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      bin.src = round % 2 ? 'assets/img/bintu-thumb.png' : 'assets/img/bintu-self.png';
-      hint.textContent = SAYS[Math.min(round, SAYS.length - 1)](total);
-      round++;
-    }, 1700);
   });
 }
 
 /* ---------- every "BIN" in red ---------- */
 function redBins(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (/BIN/.test(n.nodeValue) && !n.parentElement.closest('.red, script, style, title, .no-red') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+    acceptNode: (n) => (/BIN/.test(n.nodeValue) && !n.parentElement.closest('.red, .btn-red, script, style, title, .no-red') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
   });
   const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach((n) => {
@@ -190,6 +189,30 @@ function redBins(root) {
     });
     n.replaceWith(frag);
   });
+}
+
+/* ---------- Binttu poses that keep the same size + spot ----------
+   [body width as share of image width, body centre as share of image width, image w, image h] */
+const POSE_M = {"idle": [0.7671, 0.4836, 700, 668], "magnify": [0.7257, 0.4643, 700, 639], "salute": [0.6843, 0.4193, 700, 599], "point": [0.6129, 0.3993, 700, 547], "wave": [0.6071, 0.3779, 700, 548], "shrug": [0.6143, 0.4929, 700, 537], "self": [0.7243, 0.4736, 700, 659], "scratch": [0.7486, 0.44, 700, 679], "thumb": [0.6314, 0.41, 700, 563], "wrapper": [0.6014, 0.3707, 700, 527], "torch": [0.5314, 0.3257, 700, 485], "peek": [0.8975, 0.4564, 527, 700]};
+const poseOf = (src) => (src.match(/bintu-([a-z]+)\./) || [])[1];
+function bodyIn(W, H, m) {            // where the body sits when the pose is drawn "contain" in a W×H box
+  const s = Math.min(W / m[2], H / m[3]);
+  const left = (W - s * m[2]) / 2;
+  return { width: s * m[2] * m[0], centre: left + m[1] * s * m[2] };
+}
+function setPose(img, pose) {
+  if (!img.dataset.boxW) {                                   // lock the box from the first pose
+    if (!img.offsetWidth) return;
+    img.dataset.boxW = img.offsetWidth; img.dataset.boxH = img.offsetHeight; img.dataset.home = poseOf(img.getAttribute('src'));
+    img.style.width = img.offsetWidth + 'px'; img.style.height = img.offsetHeight + 'px';
+    img.style.objectFit = 'contain'; img.style.objectPosition = '50% 100%'; img.style.transformOrigin = '50% 100%';
+  }
+  const W = +img.dataset.boxW, H = +img.dataset.boxH;
+  const home = bodyIn(W, H, POSE_M[img.dataset.home]), now = bodyIn(W, H, POSE_M[pose]);
+  const k = home.width / now.width;
+  const dx = home.centre - (W / 2 + (now.centre - W / 2) * k);
+  img.src = `assets/img/bintu-${pose}.png`;
+  img.style.transform = `translateX(${dx.toFixed(1)}px) scale(${k.toFixed(3)})`;
 }
 
 /* ---------- Binttu easter eggs: hover/tap any Binttu ---------- */
@@ -205,14 +228,15 @@ function setupBintuFun() {
     b.style.top = r.top + window.scrollY - b.offsetHeight - 6 + 'px';
     setTimeout(() => { b.classList.add('bye'); setTimeout(() => b.remove(), 320); }, 1600);
   };
-  const other = (src) => { let p; do { p = POSES[Math.floor(Math.random() * POSES.length)]; } while (src.includes('bintu-' + p + '.')); return `assets/img/bintu-${p}.png`; };
+  const other = (img) => { const cur = poseOf(img.src); let p; do { p = POSES[Math.floor(Math.random() * POSES.length)]; } while (p === cur); return p; };
   document.querySelectorAll('.bintu-fun').forEach((img) => {
-    img.dataset.home = img.getAttribute('src');
-    img.addEventListener('mouseenter', () => { img.src = other(img.src); });
-    img.addEventListener('mouseleave', () => { img.src = img.dataset.home; });
+    const init = () => setPose(img, poseOf(img.getAttribute('src')));
+    if (img.complete) init(); else img.addEventListener('load', init, { once: true });
+    img.addEventListener('mouseenter', () => setPose(img, other(img)));
+    img.addEventListener('mouseleave', () => setPose(img, img.dataset.home));
     img.addEventListener('click', () => {
       taps++;
-      img.src = other(img.src);
+      setPose(img, other(img));
       img.classList.remove('boing'); void img.offsetWidth; img.classList.add('boing');
       if (SAY[taps]) say(img, SAY[taps]);
     });

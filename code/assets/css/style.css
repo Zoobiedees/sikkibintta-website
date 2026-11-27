@@ -286,17 +286,22 @@ h1, h2, h3, .head {
 /* ---------- MISSION ---------- */
 .mission { background: var(--blue); color: var(--cream); }
 .mv { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
-.mv-card { border: 3px solid var(--cream); border-radius: var(--r-card); padding: 32px; display: flex; flex-direction: column; gap: 14px; }
-.mv-card .h3 { font-size: clamp(30px, 3vw, 44px); }
-.mv-card p { font-size: var(--body-card); line-height: 1.5; }
+.mv { gap: 56px; }
+.mv-card { border: 3px solid var(--cream); padding: 36px 40px; display: flex; flex-direction: column; gap: 12px; }
+.mv-card:nth-child(1) { transform: rotate(-1deg); }
+.mv-card:nth-child(2) { transform: rotate(1deg); }
+.mv-card h3 { font-size: clamp(40px, 4vw, 56px); color: var(--yellow); }
+.mv-card p { font-size: var(--body-card); line-height: 1.55; }
+.mv-card p.sub { font-size: var(--sub); line-height: 1.35; }
 .infor { display: flex; flex-wrap: wrap; gap: 40px; margin-top: 56px; align-items: flex-start; }
 .infor-copy { flex: 1 1 320px; display: flex; flex-direction: column; gap: 18px; }
 .infor-copy .bintu-disc { width: 170px; height: 170px; border-radius: 50%; background: var(--cream); display: grid; place-items: center; }
 .infor-copy .bintu-disc img { width: 120px; }
 .journey { flex: 2 1 480px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.journey li { display: flex; gap: 18px; align-items: flex-start; background: var(--black); border-radius: var(--r-card); padding: 18px 22px; }
-.journey .n { font-family: var(--font-head); font-weight: 700; font-size: 30px; color: var(--yellow); min-width: 1.4em; line-height: 1.1; }
-.journey b { display: block; font-size: 19px; }
+.journey { gap: 24px; }
+.journey li { display: flex; gap: 24px; align-items: flex-start; background: var(--black); padding: 24px 28px; }
+.journey .n { font-family: var(--font-head); font-weight: 700; font-size: 32px; color: var(--yellow); min-width: 1.8em; line-height: 1.1; }
+.journey b { display: block; font-family: var(--font-head); font-size: var(--sub); margin-bottom: 4px; }
 .journey span { font-size: var(--body-card); opacity: .9; line-height: 1.45; }
 
 /* ---------- VOLUNTEER ---------- */
@@ -377,20 +382,20 @@ h1, h2, h3, .head {
 .faq summary::after { content: "+"; font-family: var(--font-head); font-size: 26px; color: var(--red); line-height: 1; transition: transform .2s; }
 .faq[open] summary::after { transform: rotate(45deg); }
 .faq p { padding: 0 22px 20px; font-size: var(--body-card); line-height: 1.5; }
-.rain-zone { position: relative; height: 360px; margin-top: 48px; border-top: 2px solid var(--cream); overflow: hidden; padding-top: 36px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.rain-zone { position: relative; height: 380px; margin-top: 48px; border-top: 2px solid var(--cream); overflow: hidden; padding-top: 60px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .rain-btn {
   position: relative; z-index: 2; max-width: calc(100% - 230px);
   background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
-  font-size: clamp(40px, 6.6vw, 96px); line-height: 1; color: var(--cream);
+  font-size: clamp(36px, 5.6vw, 80px); line-height: 1; color: var(--cream);
 }
 .rain-btn .red { color: var(--red); }
 .rain-btn:hover { animation: wob .5s; }
 .rain-hint { color: var(--yellow); }
 @media (max-width: 600px) { .rain-btn { max-width: 100%; } .rain-bin { transform: scale(.7); transform-origin: bottom right; } }
 .rain-bin { position: absolute; right: 4%; bottom: 0; width: 200px; height: 200px; border-radius: 50% 50% 0 0; background: var(--cream); display: flex; align-items: flex-end; justify-content: center; z-index: 3; }
-.rain-bin img { width: 150px; margin-bottom: 8px; }
+.rain-bin img { width: 150px; height: 150px; margin-bottom: 8px; }
 .drop { position: absolute; top: -70px; width: 64px; z-index: 4; pointer-events: none; animation: fall 1.2s cubic-bezier(.5,-0.2,.7,1) both; }
-@keyframes fall { 30% { opacity: 1; } to { left: calc(96% - 140px); top: 230px; transform: rotate(540deg) scale(.4); opacity: 0; } }
+@keyframes fall { 30% { opacity: 1; } to { left: calc(96% - 140px); top: 250px; transform: rotate(540deg) scale(.4); opacity: 0; } }
 @keyframes wob { 25% { rotate: -3deg; } 75% { rotate: 3deg; } }
 .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 20px; font-size: 15px; opacity: .75; }
 
@@ -551,8 +556,8 @@ h1, h2, h3, .head {
 .also .head { font-size: 22px; display: block; }
 
 /* ---------- BINTTU EASTER EGGS ---------- */
-.bintu-fun { cursor: pointer; transition: transform .25s cubic-bezier(.3,1.6,.5,1); -webkit-tap-highlight-color: transparent; }
-.bintu-fun:hover { transform: rotate(-4deg) scale(1.05); }
+.bintu-fun { cursor: pointer; transition: rotate .25s cubic-bezier(.3,1.6,.5,1); -webkit-tap-highlight-color: transparent; }
+.bintu-fun:hover { rotate: -4deg; }
 .bintu-fun.boing { animation: boing .45s cubic-bezier(.3,1.6,.5,1); }
 @keyframes boing { 40% { scale: 1.15 .85; } 70% { scale: .95 1.08; } }
 .bintu-say {
