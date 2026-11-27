@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SikkiBINtta · The act of littering doesn't go unnoticed</title>
+<meta name="description" content="SikkiBINtta is a volunteer-run Bengaluru campaign that makes littering hard to ignore. No fines. Just a nudge and a bin.">
+<link rel="icon" type="image/png" href="assets/img/logo-sb.png">
+<link rel="stylesheet" href="https://use.typekit.net/rwm0wgj.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+
+<!-- ============ INTRO GAME ============ -->
+<section class="intro" id="intro" aria-label="Intro game: help Bintu bin the trash">
+  <div class="intro-stage">
+    <img class="piece p-sikki" src="assets/img/w-sikki.png" alt="">
+    <img class="piece p-bin" src="assets/img/w-bin.png" alt="BIN">
+    <img class="piece p-tta" src="assets/img/w-tta.png" alt="">
+    <span class="ayo sikki" aria-hidden="true">Ayo</span>
+    <img class="bintu" src="assets/img/bintu-wave.png" alt="Bintu, the SikkiBINtta bin">
+    <p class="hint sub">Pick up the trash and put it in the dustbin.</p>
+  </div>
+  <div class="intro-top">
+    <span class="score" aria-live="polite">0/3 in the bin</span>
+    <a class="btn btn-cream btn-sm" href="#top">Skip intro</a>
+  </div>
+  <div class="intro-end">
+    <button class="btn btn-cream" type="button" data-replay>Play again</button>
+    <a class="btn btn-black" href="#top">See who we are</a>
+  </div>
+</section>
+
+<div id="nav-slot"></div>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy reveal">
+      <span class="eyebrow">Bengaluru</span>
+      <h1 class="h1">Saw <span class="red">that.</span></h1>
+      <p>SikkiBINtta is a Bengaluru campaign that makes littering hard to ignore. Our volunteers notice the moment a wrapper drops, say something friendly and point the way to a bin. No fines. Just a moment to rethink what got left behind.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-red" href="#volunteer">Become a volunteer</a>
+        <a class="btn btn-outline" href="#what">How it works</a>
+      </div>
+    </div>
+    <div class="hero-art reveal">
+      <img src="assets/img/illustration-grid.jpg" alt="SikkiBINtta illustration panels: wrappers, watching eyes, a magnifier and the bin" width="468" height="470">
+    </div>
+  </div>
+</section>
+
+<!-- ============ LANYARD BAND ============ -->
+<div class="lanyard-band" role="img" aria-label="A SikkiBINtta lanyard curving across the table"><canvas></canvas></div>
+
+<!-- ============ WHO WE ARE ============ -->
+<section class="who" id="who">
+  <div class="wrap who-grid">
+    <div class="who-copy reveal">
+      <span class="eyebrow plain on-dark">Who we are</span>
+      <h2 class="h2">Who's <span class="red">watching?</span></h2>
+      <p>No secret agents. No surveillance cameras. Just a bunch of everyday citizens who are tired of watching Bengaluru become one big dustbin.</p>
+      <p>SikkiBINtta is powered by volunteers who believe that keeping our streets clean is everyone's business. When they spot someone littering, they step in, cheekily call out the act, and give the litterer a chance to make it right.<br>We're here to interrupt a bad habit, one dropped wrapper at a time.<br><br>And the next pair of eyes? Could be yours.</p>
+      <p class="sub yellow">Plot twist: It’s people like you.</p>
+    </div>
+    <div class="who-card reveal">
+      <div class="word-box" id="word-box">
+        <img src="assets/img/logo.png" alt="SikkiBINtta wordmark">
+        <div class="name-split" aria-live="polite">
+          <div><span class="big">Sikkbitta</span><small>Kannada slang for “got caught!”</small></div>
+          <span class="plus">+</span>
+          <div><span class="big red">BIN</span><small>where the wrapper goes</small></div>
+        </div>
+      </div>
+      <button class="btn btn-yellow" type="button" id="split-btn" aria-controls="word-box" aria-pressed="false">What does the name mean?</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT WE DO ============ -->
+<section class="section" id="what">
+  <div class="wrap">
+    <div class="what-head reveal">
+      <div class="stack">
+        <span class="eyebrow plain blue">What we do</span>
+        <h2 class="h2">Here's how it goes down</h2>
+      </div>
+      <img src="assets/img/bintu-point.png" alt="">
+    </div>
+    <div class="steps">
+      <article class="step reveal"><img src="assets/img/step-1.png" alt="A hand flicking a wrapper"><div class="step-body"><h3>01 THE FLICK</h3><p>Someone casually tosses a wrapper onto the footpath.</p></div></article>
+      <article class="step reveal"><img src="assets/img/step-2.png" alt="A crumpled wrapper"><div class="step-body"><h3>02 THE DROP</h3><p>It lands. Usually, that's the end of the story. Not this time.</p></div></article>
+      <article class="step reveal"><img src="assets/img/step-3.png" alt="Wide eyes noticing"><div class="step-body"><h3>03 THE CATCH</h3><p>A volunteer nearby sees it happen and says something.</p><p class="bubble">Macha, you dropped this.</p></div></article>
+      <article class="step reveal"><img src="assets/img/step-4.png" alt="A hand pointing the way"><div class="step-body"><h3>04 THE NUDGE</h3><p>They point to the nearest bin that actually works.</p><p class="bubble">Ayo, the bin’s right there.</p></div></article>
+      <article class="step reveal"><img src="assets/img/step-5.png" alt="A wrapper going into the bin"><div class="step-body"><h3>05 THE BINale</h3><p>They bin their litter. Everyone gets on with their day.</p><p class="bubble">Thanks, guru!</p></div></article>
+    </div>
+    <p class="sub tagline reveal">No fines. No shaming. Just a nudge and a <span class="red">BIN.</span></p>
+  </div>
+</section>
+
+<!-- ============ MISSION ============ -->
+<section class="section mission" id="mission">
+  <div class="wrap">
+    <div class="mv">
+      <div class="mv-card reveal">
+        <span class="eyebrow plain on-dark">Our mission</span>
+        <h3 class="h3">Catch the moment, not the person.</h3>
+        <p>Use friendly, in-person moments and local humour to interrupt littering as it happens, and make the bin the easy next step.</p>
+      </div>
+      <div class="mv-card reveal">
+        <span class="eyebrow plain on-dark">Our vision</span>
+        <h3 class="h3">A city where dropping it doesn't feel normal.</h3>
+        <p>Where leaving a wrapper behind stops feeling invisible, and shared streets get the same care as our own homes.</p>
+      </div>
+    </div>
+    <div class="infor">
+      <div class="infor-copy reveal">
+        <span class="eyebrow plain on-dark">Thinking of joining?</span>
+        <h2 class="h2">What you're in for</h2>
+        <p>No experience needed. Everyone starts with an orientation, you're always paired up, and you can step back anytime.</p>
+        <a class="btn btn-yellow" href="kit.html" style="align-self:flex-start">See the volunteer kit</a>
+        <div class="bintu-disc"><img src="assets/img/bintu-wave.png" alt="Bintu waving hello"></div>
+      </div>
+      <ol class="journey">
+        <li class="reveal"><span class="n">1</span><div><b>Sign up</b><span>Leave your name, number, when you’re free and a preferred orientation date.</span></div></li>
+        <li class="reveal"><span class="n">2</span><div><b>Get a welcome message</b><span>We confirm your orientation date, where to meet and what to bring.</span></div></li>
+        <li class="reveal"><span class="n">3</span><div><b>Orientation</b><span>You practise with clean props and learn what to say and when to walk away, before you ever step out.</span></div></li>
+        <li class="reveal"><span class="n">4</span><div><b>Your first session</b><span>You go out with a buddy and a session lead. Kit on, no going solo.</span></div></li>
+        <li class="reveal"><span class="n">5</span><div><b>Quick chat after</b><span>Share what worked and what felt awkward, so the next one goes better.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VOLUNTEER ============ -->
+<section class="volunteer" id="volunteer">
+  <div class="wrap">
+    <div class="vol-head reveal">
+      <span class="eyebrow">Join as a volunteer</span>
+      <h2 class="h2">Become the witness.</h2>
+    </div>
+    <div class="vol-grid">
+      <div class="card-holder reveal">
+        <button class="flip" type="button" id="flip" aria-label="Volunteer card. Click to flip it over.">
+          <span class="flip-in">
+            <span class="flip-face"><img src="assets/img/idcard-front.jpg" alt="Volunteer card front: a torch shining on litter, with VOLUNTEER across it"></span>
+            <span class="flip-face flip-back"><img src="assets/img/idcard-back.jpg" alt="Volunteer card back: Licensed to BIN, with name, blood group and emergency number lines"></span>
+          </span>
+        </button>
+        <span class="flip-hint">Tap the card to flip it</span>
+      </div>
+      <div class="form-card reveal" id="form-card">
+        <form class="form" id="vol-form">
+          <h3 class="h3">Count me in</h3>
+          <p class="note">Every volunteer starts with an orientation. You'll know exactly what to do before you step out, so you're never left on the street figuring it out alone.</p>
+          <label class="field">Your name<input name="name" required autocomplete="name" placeholder="Bintu"></label>
+          <label class="field">Phone or email<input name="contact" required placeholder="sikkibintta@gmail.com"></label>
+          <label class="field">Where in Bengaluru?
+            <select name="area"><option>Yelahanka</option><option>Somewhere else in Bengaluru</option></select>
+          </label>
+          <fieldset class="checks">
+            <legend>When are you free?</legend>
+            <label class="check"><input type="checkbox" name="free" value="weekday-evenings">Weekday evenings</label>
+            <label class="check"><input type="checkbox" name="free" value="weekend-mornings">Weekend mornings</label>
+            <label class="check"><input type="checkbox" name="free" value="weekend-evenings">Weekend evenings</label>
+          </fieldset>
+          <label class="field">Preferred orientation date<input type="date" name="date" required style="max-width:280px"><small>We'll confirm the final date and place with you.</small></label>
+          <label class="check"><input type="checkbox" required>Okay to contact me about sessions. That's all my details are used for.</label>
+          <button class="btn btn-red" type="submit" style="align-self:flex-start">Count me in</button>
+          <p class="muted">Prototype: this form doesn't save anything yet.</p>
+        </form>
+        <div class="form-done" aria-live="polite">
+          <img src="assets/img/bintu-thumb.png" alt="Bintu giving a thumbs up">
+          <p class="h3"><span class="red">Ayo</span> SikkiBINtta!</p>
+          <p>You're in. We'll message you to confirm your orientation date.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BINVENTORY ============ -->
+<section class="section" id="binventory">
+  <div class="wrap">
+    <div class="shop-head reveal">
+      <div class="stack">
+        <span class="eyebrow plain red">Merch</span>
+        <h2 class="h2"><span class="red">BIN</span>ventory</h2>
+        <p>Wear the campaign. Everything is made to order, so nothing piles up in a warehouse.</p>
+      </div>
+      <img src="assets/img/bintu-wrapper.png" alt="">
+    </div>
+    <div class="products" id="products"></div>
+  </div>
+</section>
+</main>
+
+<div id="footer-slot"></div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/intro.js"></script>
+<script src="assets/js/lanyard.js"></script>
+<script>
+  // name split
+  const box = document.getElementById('word-box'), splitBtn = document.getElementById('split-btn');
+  splitBtn.addEventListener('click', () => {
+    const on = box.classList.toggle('split');
+    splitBtn.textContent = on ? 'Put it back together' : 'What does the name mean?';
+    splitBtn.setAttribute('aria-pressed', on);
+  });
+  // volunteer card flip
+  const flip = document.getElementById('flip');
+  flip.addEventListener('click', () => flip.classList.toggle('flipped'));
+  // form (front-end only)
+  document.getElementById('vol-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('form-card').classList.add('sent');
+  });
+  // products
+  document.getElementById('products').innerHTML = PRODUCTS.map((p) => `
+    <a class="product reveal" href="product.html?p=${p.id}">
+      <div class="ph"><img src="${p.photos[0]}" alt="${p.name}"></div>
+      <div class="pb">
+        <div class="row"><h3>${p.name}</h3><span class="price">${rupees(p.price)}</span></div>
+        <p>${p.short}</p>
+        <span class="go">${p.sizes.length > 1 ? 'Choose size →' : 'Take a look →'}</span>
+      </div>
+    </a>`).join('');
+</script>
+</body>
+</html>

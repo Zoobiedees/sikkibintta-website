@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your bin · SikkiBINtta</title>
+<link rel="icon" type="image/png" href="assets/img/logo-sb.png">
+<link rel="stylesheet" href="https://use.typekit.net/rwm0wgj.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="cart">
+<div id="nav-slot"></div>
+<main class="section">
+  <div class="wrap">
+    <div class="cart-head">
+      <div class="stack" style="gap:12px">
+        <span class="eyebrow">BINventory · cart</span>
+        <h1 class="h2">Your <span class="red">bin</span></h1>
+        <p id="subline"></p>
+      </div>
+      <img class="bob" id="cart-bintu" src="assets/img/bintu-wrapper.png" alt="Bintu">
+    </div>
+    <div id="cart"></div>
+  </div>
+</main>
+<div id="footer-slot"></div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  let pickup = true, placed = false;
+  const root = document.getElementById('cart');
+  function render() {
+    const items = Cart.read().filter((i) => findProduct(i.id));
+    const count = items.reduce((a, i) => a + i.qty, 0);
+    const sub = items.reduce((a, i) => a + i.qty * findProduct(i.id).price, 0);
+    const ship = pickup ? 0 : 60;
+    const sl = document.getElementById('subline'), bintu = document.getElementById('cart-bintu');
+    if (placed) {
+      sl.textContent = 'All sorted.'; bintu.src = 'assets/img/bintu-thumb.png';
+      root.innerHTML = `<div class="placed"><img src="assets/img/bintu-thumb.png" alt=""><p class="h2"><span class="yellow">Ayo</span> SikkiBINtta!</p><p>Order in. It's made to order, so we'll message you when it's ready.</p><p class="muted">Exhibition demo: no order was placed and nothing was paid.</p><a class="btn btn-yellow" href="index.html#binventory">Back to the BINventory</a></div>`;
+      return;
+    }
+    if (!count) {
+      sl.textContent = 'Nothing in here yet.'; bintu.src = 'assets/img/bintu-scratch.png';
+      root.innerHTML = `<div class="empty"><img src="assets/img/bintu-scratch.png" alt=""><p class="h3">Your bin's empty.</p><p>Rare, for a bin.</p><a class="btn btn-red" href="index.html#binventory">Browse the BINventory</a></div>`;
+      return;
+    }
+    sl.textContent = count + (count === 1 ? ' thing' : ' things') + ' waiting to be binned.';
+    bintu.src = 'assets/img/bintu-wrapper.png';
+    root.innerHTML = `
+      <div class="cart-grid">
+        <div class="lines-list">
+          ${items.map((i, n) => { const p = findProduct(i.id); return `
+            <div class="line">
+              <img src="${p.photos[0]}" alt="${p.name}">
+              <div class="info"><h3 class="head">${p.name}</h3><p>${p.colour} · ${i.size}</p></div>
+              <div class="right">
+                <span class="total">${rupees(p.price * i.qty)}</span>
+                <span class="qty"><button type="button" data-n="${n}" data-d="-1" aria-label="One less">−</button><span>${i.qty}</span><button type="button" data-n="${n}" data-d="1" aria-label="One more">+</button></span>
+                <button class="link-btn" type="button" data-toss="${n}">Toss it</button>
+              </div>
+            </div>`; }).join('')}
+        </div>
+        <div class="damage">
+          <h2 class="h3">The damage</h2>
+          <div class="row"><span>Subtotal</span><b>${rupees(sub)}</b></div>
+          <fieldset class="ship">
+            <legend>How do you want it?</legend>
+            <label><input type="radio" name="ship" value="pickup" ${pickup ? 'checked' : ''}><span><b>Pick up at a session</b><br>Free. Grab it at your orientation or a volunteer session.</span></label>
+            <label><input type="radio" name="ship" value="deliver" ${pickup ? '' : 'checked'}><span><b>Deliver in Bengaluru</b><br>${rupees(60)}</span></label>
+          </fieldset>
+          <div class="row"><span>Delivery</span><b>${ship ? rupees(ship) : 'Free'}</b></div>
+          <div class="grand"><span class="head">Total</span><span class="head">${rupees(sub + ship)}</span></div>
+          <p style="font-size:16px">Made to order, so nothing piles up unsold.</p>
+          <button class="btn btn-red" type="button" id="checkout">Bin it (checkout)</button>
+        </div>
+      </div>`;
+    root.querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => {
+      const all = Cart.read(), it = all[+b.dataset.n]; it.qty += +b.dataset.d;
+      Cart.write(all.filter((x) => x.qty > 0)); render();
+    }));
+    root.querySelectorAll('[data-toss]').forEach((b) => b.addEventListener('click', () => {
+      const all = Cart.read(); all.splice(+b.dataset.toss, 1); Cart.write(all); render();
+    }));
+    root.querySelectorAll('input[name=ship]').forEach((r) => r.addEventListener('change', () => { pickup = r.value === 'pickup'; render(); }));
+    document.getElementById('checkout').addEventListener('click', () => { placed = true; Cart.write([]); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  render();
+</script>
+</body>
+</html>

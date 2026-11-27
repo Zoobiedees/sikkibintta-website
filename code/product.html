@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BINventory · SikkiBINtta</title>
+<link rel="icon" type="image/png" href="assets/img/logo-sb.png">
+<link rel="stylesheet" href="https://use.typekit.net/rwm0wgj.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="product">
+<div id="nav-slot"></div>
+<main class="section" style="padding-top:40px">
+  <div class="wrap">
+    <p class="crumbs"><a href="index.html">Home</a> / <a href="index.html#binventory">BINventory</a> / <b id="crumb"></b></p>
+    <div class="pdp">
+      <div class="gallery">
+        <div class="main"><img id="main-img" src="" alt=""></div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="buy">
+        <span class="eyebrow"><span class="red">BIN</span>ventory</span>
+        <h1 class="h2" id="p-name"></h1>
+        <p class="price" id="p-price"></p>
+        <p id="p-desc"></p>
+        <p><b>Colour:</b> <span id="p-colour"></span></p>
+        <fieldset class="opt">
+          <legend>Size <button class="link-btn" type="button" id="guide-btn" style="margin-left:12px;font-size:15px;min-height:0">Size guide</button></legend>
+          <div class="sizes" id="sizes"></div>
+          <div class="guide" id="guide">
+            <table>
+              <thead><tr><th>Size</th><th>Chest (cm)</th><th>Length (cm)</th></tr></thead>
+              <tbody><tr><td>S</td><td>96</td><td>68</td></tr><tr><td>M</td><td>102</td><td>71</td></tr><tr><td>L</td><td>108</td><td>74</td></tr><tr><td>XL</td><td>114</td><td>77</td></tr><tr><td>XXL</td><td>120</td><td>79</td></tr></tbody>
+            </table>
+            <p class="muted" style="padding:8px 10px">Sample chart. Swap in your printer’s measurements.</p>
+          </div>
+        </fieldset>
+        <div class="add-row">
+          <span class="qty"><button type="button" id="q-dec" aria-label="One less">−</button><span id="q">1</span><button type="button" id="q-inc" aria-label="One more">+</button></span>
+          <button class="btn btn-red" type="button" id="add">Add to bin</button>
+        </div>
+        <p class="warn" id="warn" role="alert">Pick a size first.</p>
+        <div class="stack" style="gap:6px;font-size:16px;border-top:2px solid var(--black);padding-top:16px">
+          <p><b>Made to order.</b> Nothing piles up unsold.</p>
+          <p><b>Pick up free</b> at an orientation or session, or get it delivered in Bengaluru.</p>
+        </div>
+        <div class="info-list">
+          <details class="faq"><summary>Fit</summary><p id="p-fit"></p></details>
+          <details class="faq"><summary>Care</summary><p>Wash cold, inside out. Line dry. Don’t iron on the print.</p></details>
+          <details class="faq"><summary>Why it exists</summary><p>Volunteers wear and carry this kit on every session, so people can spot them. Wearing it means you’re in on it too.</p></details>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:72px">
+      <h2 class="h3">Also in the <span class="red">BIN</span>ventory</h2>
+      <div class="also" id="also"></div>
+    </div>
+  </div>
+</main>
+<div id="footer-slot"></div>
+
+<script src="assets/js/common.js"></script>
+<script>
+  const id = new URLSearchParams(location.search).get('p');
+  const p = findProduct(id) || PRODUCTS[0];
+  const oneSize = p.sizes.length === 1;
+  let size = oneSize ? p.sizes[0] : null, qty = 1, photo = 0;
+  document.title = p.name + ' · SikkiBINtta';
+  document.getElementById('crumb').textContent = p.name;
+  document.getElementById('p-name').textContent = p.name;
+  document.getElementById('p-price').textContent = rupees(p.price);
+  document.getElementById('p-desc').textContent = p.desc;
+  document.getElementById('p-colour').textContent = p.colour;
+  document.getElementById('p-fit').textContent = oneSize ? 'One size. Long handles, sits comfortably on your shoulder.' : 'Unisex regular fit. Size up if you like it roomy.';
+  if (oneSize) document.getElementById('guide-btn').hidden = true;
+
+  const main = document.getElementById('main-img');
+  const thumbs = document.getElementById('thumbs');
+  function showPhoto(i) {
+    photo = i; main.src = p.photos[i]; main.alt = p.name + ', photo ' + (i + 1);
+    main.style.animation = 'none'; void main.offsetWidth; main.style.animation = '';
+    thumbs.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+  }
+  thumbs.innerHTML = p.photos.length > 1 ? p.photos.map((src, i) => `<button type="button" aria-label="Photo ${i + 1}"><img src="${src}" alt=""></button>`).join('') : '';
+  thumbs.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => showPhoto(i)));
+  showPhoto(0);
+
+  const sizes = document.getElementById('sizes');
+  sizes.innerHTML = p.sizes.map((s) => `<button type="button" aria-pressed="${oneSize}">${s}</button>`).join('');
+  sizes.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    size = b.textContent;
+    sizes.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    document.getElementById('warn').classList.remove('show');
+  }));
+  document.getElementById('guide-btn').addEventListener('click', (e) => {
+    const g = document.getElementById('guide'); const on = g.classList.toggle('open');
+    e.target.textContent = on ? 'Hide size guide' : 'Size guide';
+  });
+
+  const q = document.getElementById('q'), add = document.getElementById('add');
+  const setQty = (n) => { qty = Math.max(1, Math.min(10, n)); q.textContent = qty; add.textContent = 'Add to bin · ' + rupees(p.price * qty); };
+  document.getElementById('q-dec').addEventListener('click', () => setQty(qty - 1));
+  document.getElementById('q-inc').addEventListener('click', () => setQty(qty + 1));
+  setQty(1);
+  add.addEventListener('click', () => {
+    if (!size) { document.getElementById('warn').classList.add('show'); return; }
+    Cart.add(p.id, size, qty);
+    toast(`<img src="assets/img/bintu-thumb.png" alt=""><span><b class="yellow">Ayo!</b> ${qty} × ${p.name} (${size}) is in your bin.</span><a class="btn btn-yellow btn-sm" href="cart.html">Go to your bin</a>`);
+  });
+
+  document.getElementById('also').innerHTML = PRODUCTS.filter((x) => x.id !== p.id).map((x) => `
+    <a href="product.html?p=${x.id}"><img src="${x.photos[0]}" alt=""><span><span class="head">${x.name}</span><b>${rupees(x.price)}</b></span></a>`).join('');
+</script>
+</body>
+</html>
