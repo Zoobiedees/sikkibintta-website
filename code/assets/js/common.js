@@ -81,7 +81,9 @@ function navHTML(home) {
   <nav class="nav" aria-label="Main">
     <div class="nav-in">
       <a class="nav-logo" href="${h || '#top'}" aria-label="SikkiBINtta home"><img src="assets/img/logo.png" alt="SikkiBINtta"></a>
-      <button class="btn btn-outline btn-sm menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
       <div class="nav-links" id="nav-links">
         <a href="${h}#who">Who we are</a>
         <a href="${h}#what">What we do</a>
@@ -91,7 +93,10 @@ function navHTML(home) {
         <a href="#contact">Contact</a>
       </div>
       <div class="nav-actions">
-        <a class="btn btn-black" href="cart.html">Your bin <span class="bin-count" data-n="0">0</span></a>
+        <a class="btn btn-black bin-btn" href="cart.html" aria-label="Your bin">
+          <svg class="bin-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6 7l1.2 13h9.6L18 7M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="bin-txt">Your bin</span> <span class="bin-count" data-n="0">0</span>
+        </a>
         <a class="btn btn-red" href="${h}#volunteer">Volunteer</a>
       </div>
     </div>
@@ -125,9 +130,11 @@ function footerHTML() {
       <div class="rain-zone" aria-label="A little game: tap to rain trash into Binttu">
         <button class="rain-btn sikki" type="button"><span class="red">Ayio</span> SikkiBINtta</button>
         <p class="rain-hint sub">Go on, tap it.</p>
-        <div class="rain-bin"><img src="assets/img/bintu-peek.png" alt="Binttu the bin, peeking"></div>
+        <div class="rain-side">
+          <div class="rain-bin"><img src="assets/img/bintu-peek.png" alt="Binttu the bin, peeking"></div>
+          <p class="rain-cap">Binttu is watching. Kindly.</p>
+        </div>
       </div>
-      <div class="foot-base"><span>Volunteer-run · Bengaluru</span><span>Binttu is watching. Kindly.</span></div>
     </div>
   </footer>`;
 }
@@ -194,7 +201,7 @@ function setupRain(root) {
 /* ---------- every "BIN" in red ---------- */
 function redBins(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (/BIN/.test(n.nodeValue) && !n.parentElement.closest('.red, .btn-red, script, style, title, .no-red') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+    acceptNode: (n) => (/BIN/.test(n.nodeValue) && !n.parentElement.closest('.red, .btn, script, style, title, .no-red') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
   });
   const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach((n) => {
@@ -333,7 +340,7 @@ function setupActiveNav() {
 }
 
 /* ---------- toast ---------- */
-function toast(html) {
+function toast(html) {  /* layout: picture + text, button underneath */
   let t = document.querySelector('.toast');
   if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.innerHTML = html; t.classList.add('show');

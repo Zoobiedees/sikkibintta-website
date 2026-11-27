@@ -40,7 +40,12 @@
     const sl = document.getElementById('subline'), bintu = document.getElementById('cart-bintu');
     if (placed) {
       sl.textContent = 'All sorted.'; bintu.src = 'assets/img/bintu-thumb.png';
-      root.innerHTML = `<div class="placed"><img src="assets/img/bintu-thumb.png" alt=""><p class="h2"><span class="yellow">Ayio</span> SikkiBINtta!</p><p>Order in. It's made to order, so we'll message you when it's ready.</p><p class="muted">Exhibition demo: no order was placed and nothing was paid.</p><a class="btn btn-yellow" href="index.html#binventory">Back to the BINventory</a></div>`;
+      root.innerHTML = `<div class="placed">
+        <img src="assets/img/bintu-thumb.png" alt="Binttu giving a thumbs up">
+        <p class="placed-title sikki"><span class="red">Ayio</span> SikkiBINtta!</p>
+        <p>Order in. It's made to order, so we'll message you when it's ready.</p>
+        <a class="btn btn-red" href="index.html#binventory">Back to merch</a>
+      </div>`;
       redBins(root); return;
     }
     if (!count) {
