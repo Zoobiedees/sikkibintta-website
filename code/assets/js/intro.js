@@ -78,20 +78,18 @@
   let fin = null;   // finale layout for the wordmark pieces
   function placeFinale() {
     const phone = g.W < 600;
-    // Sikki's letters fill the whole font size; the wordmark's letters are ~85% of its height.
-    // Desktop: same letter height as SikkiBINtta. Phone: a bit smaller than it, sitting above.
-    let lw = g.lw, size = phone ? g.lh * 0.66 : g.lh * 0.85;
-    ayio.style.fontSize = size + 'px';
-    let aw = ayio.offsetWidth, gap = size * 0.22;
-    if (!phone) {                                   // shrink the whole line if it's too wide for the screen
-      const k = Math.min(1, (g.W * 0.86) / (aw + gap + lw));
-      lw *= k; size *= k; aw *= k; gap *= k;
-      ayio.style.fontSize = size + 'px';
+    let lw, size, gap;
+    if (phone) {                                    // phone: "Ayio" above, a bit smaller than the wordmark
+      lw = g.lw; size = g.lw * LOGO.aspect * 0.66; gap = 0;
+    } else {                                        // desktop: same proportions as v5, "Ayio" on the left
+      lw = Math.min(g.W * 0.52, 660); size = lw * 0.14; gap = lw * 0.04;
     }
-    const lh = lw * LOGO.aspect, ly = g.ly + (g.lh - lh) / 2, ah = ayio.offsetHeight;
+    ayio.style.fontSize = size + 'px';
+    const aw = ayio.offsetWidth, ah = ayio.offsetHeight;
+    const lh = lw * LOGO.aspect, ly = g.ly + (g.lh - lh) / 2;
     const lx = phone ? (g.W - lw) / 2 : (g.W - (aw + gap + lw)) / 2 + aw + gap;
     fin = { lw, lh, lx, ly };
-    if (phone) ayio.style.transform = `translate(${(g.W - ayio.offsetWidth) / 2}px, ${ly - ah - size * 0.1}px)`;
+    if (phone) ayio.style.transform = `translate(${(g.W - aw) / 2}px, ${ly - ah - size * 0.1}px)`;
     else ayio.style.transform = `translate(${lx - gap - aw}px, ${ly + lh * 0.51 - ah / 2}px)`;
   }
 
