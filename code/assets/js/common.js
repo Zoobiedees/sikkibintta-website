@@ -175,7 +175,6 @@ function setupRain(root) {
     const part = (e.target.closest('[data-part]') || {}).dataset?.part || 'bin';
     const toBin = part === 'bin';
     const count = 5 + Math.floor(Math.random() * 10);           // 5 to 14 pieces each tap
-    const allMiss = toBin && Math.random() < 0.1;               // even on BIN, sometimes all miss
     const zr = zone.getBoundingClientRect();
     const ox = e.clientX ? e.clientX - zr.left : zr.width * 0.3, oy = e.clientY ? e.clientY - zr.top : 80;
     let left = count, made = 0, missed = 0;
@@ -187,7 +186,7 @@ function setupRain(root) {
       d.style.animationDelay = (i * 0.07).toFixed(2) + 's';
       let miss;
       if (toBin) {
-        miss = allMiss || Math.random() < 0.2;
+        miss = false;                                            // tapping BIN always lands every piece
         d.className = 'drop' + (miss ? ' missed' : '');
         d.style.left = (3 + Math.random() * 72) + '%';
       } else {                                                   // flies off in every direction from where you tapped

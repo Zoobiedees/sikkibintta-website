@@ -65,25 +65,29 @@
   }
 
   function placePieces(shift) {
-    [['sikki', g.s, 0], ['bin', g.b, shift], ['tta', g.t, 0]].forEach(([k, p, sh]) => {
+    [['sikki', g.s, shift], ['bin', g.b, shift], ['tta', g.t, shift]].forEach(([k, p, sh]) => {
       P[k].style.width = p.w + 'px';
       P[k].style.transform = `translate(${p.x + sh}px, ${g.ly}px)`;
     });
   }
 
-  // final line: "Ayio" + the wordmark, centred together.
-  // "Ayio" copies the footer's "Ayio" exactly (same font, size, red), and the wordmark is sized to match it.
+  // finale: the same SikkiBINtta wordmark from the start (same size), with "Ayio" next to it.
+  // Desktop: "Ayio" copies the footer's Ayio (same font, size, red) and sits on the left, the pair centred.
+  // Phone: "Ayio" sits above the wordmark, a little smaller than it.
+  let finaleShift = 0;
   function placeFinale() {
+    const phone = g.W < 600;
     const ref = document.querySelector('.rain-btn');
-    const size = ref ? parseFloat(getComputedStyle(ref).fontSize) : 80;
+    const size = phone ? g.lh * 0.78 : (ref ? parseFloat(getComputedStyle(ref).fontSize) : 80);
     ayio.style.fontSize = size + 'px';
-    const fh = size * 1.12, fw = fh * 1400 / 363;
-    const aw = ayio.offsetWidth, gap = size * 0.3;
-    const total = aw + gap + fw;
-    const x0 = (g.W - total) / 2, top = g.H * 0.46 - fh / 2;
-    finalLogo.style.width = fw + 'px';
-    finalLogo.style.transform = `translate(${x0 + aw + gap}px, ${top}px)`;
-    ayio.style.transform = `translate(${x0}px, ${top + fh * 0.52 - ayio.offsetHeight / 2}px)`;
+    const aw = ayio.offsetWidth, ah = ayio.offsetHeight, gap = size * 0.3;
+    if (phone) {
+      finaleShift = 0;
+      ayio.style.transform = `translate(${(g.W - aw) / 2}px, ${g.ly - ah - size * 0.1}px)`;
+    } else {
+      finaleShift = (aw + gap) / 2;
+      ayio.style.transform = `translate(${g.lx + finaleShift - gap - aw}px, ${g.ly + g.lh * 0.55 - ah / 2}px)`;
+    }
   }
 
   function setPose(name) { if (pose !== name) { pose = name; bintu.src = POSE[name][0]; } }
@@ -208,12 +212,15 @@
       items = spawn();
     }
     if (!state.playing && !state.won && t >= T.hint) { state.playing = true; intro.classList.add('playing'); }
-    if (state.won && !state.finale && t >= state.wonAt + T.finale) { state.finale = true; placeFinale(); intro.classList.add('finale'); }
+    if (state.won && !state.finale && t >= state.wonAt + T.finale) {
+      state.finale = true; placeFinale(); intro.classList.add('finale');
+      Object.keys(P).forEach((k) => { P[k].className = 'piece p-' + k + ' back'; });
+    }
 
     if (t < T.land) setPose('wave');
     const [x, bottom, r, sx, sy] = bintuAt(t);
     drawBintu(x, bottom, r, sx, sy);
-    placePieces(0);
+    placePieces(state.finale ? finaleShift : 0);
     physics();
     raf = requestAnimationFrame(frame);
   }
@@ -223,6 +230,7 @@
     items.forEach((i) => i.el.remove()); items = [];
     intro.classList.remove('playing', 'won', 'scattered', 'finale');
     Object.keys(P).forEach((k) => { P[k].className = 'piece p-' + k; });
+    finaleShift = 0;
     state = { shown: false, landed: false, scattered: false, playing: false, won: false, finale: false };
     score.textContent = '0/3 in the bin';
     pose = ''; setPose('wave');
