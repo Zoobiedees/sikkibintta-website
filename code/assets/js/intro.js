@@ -64,30 +64,35 @@
     return { W, H, lw, lh, lx, ly, s, b, t, body, landBottom, ground, gx, startX: W + 80, landX, centreShift: W / 2 - (landX + body / 2) };
   }
 
-  function placePieces(shift) {
-    [['sikki', g.s, shift], ['bin', g.b, shift], ['tta', g.t, shift]].forEach(([k, p, sh]) => {
-      P[k].style.width = p.w + 'px';
-      P[k].style.transform = `translate(${p.x + sh}px, ${g.ly}px)`;
+  function placePieces() {
+    ['sikki', 'bin', 'tta'].forEach((k) => {
+      const L = fin || { lw: g.lw, lx: g.lx, ly: g.ly };
+      P[k].style.width = LOGO[k][1] * L.lw + 'px';
+      P[k].style.transform = `translate(${L.lx + LOGO[k][0] * L.lw}px, ${L.ly}px)`;
     });
   }
 
   // finale: the same SikkiBINtta wordmark from the start (same size), with "Ayio" next to it.
   // Desktop: "Ayio" copies the footer's Ayio (same font, size, red) and sits on the left, the pair centred.
   // Phone: "Ayio" sits above the wordmark, a little smaller than it.
-  let finaleShift = 0;
+  let fin = null;   // finale layout for the wordmark pieces
   function placeFinale() {
     const phone = g.W < 600;
-    const ref = document.querySelector('.rain-btn');
-    const size = phone ? g.lh * 0.78 : (ref ? parseFloat(getComputedStyle(ref).fontSize) : 80);
+    // Sikki's letters fill the whole font size; the wordmark's letters are ~85% of its height.
+    // Desktop: same letter height as SikkiBINtta. Phone: a bit smaller than it, sitting above.
+    let lw = g.lw, size = phone ? g.lh * 0.66 : g.lh * 0.85;
     ayio.style.fontSize = size + 'px';
-    const aw = ayio.offsetWidth, ah = ayio.offsetHeight, gap = size * 0.3;
-    if (phone) {
-      finaleShift = 0;
-      ayio.style.transform = `translate(${(g.W - aw) / 2}px, ${g.ly - ah - size * 0.1}px)`;
-    } else {
-      finaleShift = (aw + gap) / 2;
-      ayio.style.transform = `translate(${g.lx + finaleShift - gap - aw}px, ${g.ly + g.lh * 0.55 - ah / 2}px)`;
+    let aw = ayio.offsetWidth, gap = size * 0.22;
+    if (!phone) {                                   // shrink the whole line if it's too wide for the screen
+      const k = Math.min(1, (g.W * 0.86) / (aw + gap + lw));
+      lw *= k; size *= k; aw *= k; gap *= k;
+      ayio.style.fontSize = size + 'px';
     }
+    const lh = lw * LOGO.aspect, ly = g.ly + (g.lh - lh) / 2, ah = ayio.offsetHeight;
+    const lx = phone ? (g.W - lw) / 2 : (g.W - (aw + gap + lw)) / 2 + aw + gap;
+    fin = { lw, lh, lx, ly };
+    if (phone) ayio.style.transform = `translate(${(g.W - ayio.offsetWidth) / 2}px, ${ly - ah - size * 0.1}px)`;
+    else ayio.style.transform = `translate(${lx - gap - aw}px, ${ly + lh * 0.51 - ah / 2}px)`;
   }
 
   function setPose(name) { if (pose !== name) { pose = name; bintu.src = POSE[name][0]; } }
@@ -220,7 +225,7 @@
     if (t < T.land) setPose('wave');
     const [x, bottom, r, sx, sy] = bintuAt(t);
     drawBintu(x, bottom, r, sx, sy);
-    placePieces(state.finale ? finaleShift : 0);
+    placePieces();
     physics();
     raf = requestAnimationFrame(frame);
   }
@@ -230,7 +235,7 @@
     items.forEach((i) => i.el.remove()); items = [];
     intro.classList.remove('playing', 'won', 'scattered', 'finale');
     Object.keys(P).forEach((k) => { P[k].className = 'piece p-' + k; });
-    finaleShift = 0;
+    fin = null;
     state = { shown: false, landed: false, scattered: false, playing: false, won: false, finale: false };
     score.textContent = '0/3 in the bin';
     pose = ''; setPose('wave');
