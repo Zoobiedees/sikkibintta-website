@@ -71,16 +71,19 @@
     });
   }
 
-  // final line: "Ayio" + full logo, centred together
+  // final line: "Ayio" + the wordmark, centred together.
+  // "Ayio" copies the footer's "Ayio" exactly (same font, size, red), and the wordmark is sized to match it.
   function placeFinale() {
-    const fw = g.W < 600 ? g.W * 0.66 : Math.min(g.W * 0.52, 660), fh = fw * 495 / 1400;
-    ayio.style.fontSize = fw * 0.14 + 'px';
-    const aw = ayio.offsetWidth, gap = fw * 0.04;
+    const ref = document.querySelector('.rain-btn');
+    const size = ref ? parseFloat(getComputedStyle(ref).fontSize) : 80;
+    ayio.style.fontSize = size + 'px';
+    const fh = size * 1.12, fw = fh * 1400 / 363;
+    const aw = ayio.offsetWidth, gap = size * 0.3;
     const total = aw + gap + fw;
     const x0 = (g.W - total) / 2, top = g.H * 0.46 - fh / 2;
     finalLogo.style.width = fw + 'px';
     finalLogo.style.transform = `translate(${x0 + aw + gap}px, ${top}px)`;
-    ayio.style.transform = `translate(${x0}px, ${top + fh * 0.66 - ayio.offsetHeight / 2}px)`;
+    ayio.style.transform = `translate(${x0}px, ${top + fh * 0.52 - ayio.offsetHeight / 2}px)`;
   }
 
   function setPose(name) { if (pose !== name) { pose = name; bintu.src = POSE[name][0]; } }

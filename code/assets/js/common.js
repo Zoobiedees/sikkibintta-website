@@ -17,7 +17,7 @@ const PRODUCTS = [
     desc: 'The whole moment wrapped around you: the flick, the wrapper, the eyes, and Binttu watching from the hem. A small “I saw that.” sits on the back.',
     colour: 'Black',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-    photos: ['assets/img/products/saw-tee-1.jpg'],
+    photos: ['assets/img/products/saw-tee-front.jpg', 'assets/img/products/saw-tee-front-2.jpg', 'assets/img/products/saw-tee-back.jpg', 'assets/img/products/saw-tee-1.jpg'],
     bg: '#DB1F27'
   },
   {
@@ -28,7 +28,7 @@ const PRODUCTS = [
     desc: 'A small logo up front, and on the back the wrapper takes the long way round, all the way into the bin. Just bin it.',
     colour: 'White',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-    photos: ['assets/img/products/binit-tee-1.jpg'],
+    photos: ['assets/img/products/binit-tee-front.jpg', 'assets/img/products/binit-tee-back.jpg', 'assets/img/products/binit-tee-1.jpg'],
     bg: '#334CA0'
   },
   {
@@ -128,8 +128,8 @@ function footerHTML() {
         </div>
       </div>
       <div class="rain-zone" aria-label="A little game: tap to rain trash into Binttu">
-        <button class="rain-btn sikki" type="button"><span class="red">Ayio</span> SikkiBINtta</button>
-        <p class="rain-hint sub">Go on, tap it.</p>
+        <button class="rain-btn sikki" type="button" aria-label="Ayio SikkiBINtta. Tap BIN to bin the trash."><span class="red" data-part="ayio">Ayio</span> <span data-part="sikki">Sikki</span><span class="red" data-part="bin">BIN</span><span data-part="tta">tta</span></button>
+        <p class="rain-hint sub">Go on, tap the BIN.</p>
         <div class="rain-side">
           <div class="rain-bin"><img src="assets/img/bintu-peek.png" alt="Binttu the bin, peeking"></div>
           <p class="rain-cap">Binttu is watching. Kindly.</p>
@@ -170,27 +170,45 @@ function setupRain(root) {
   const OOPS = ['Oops, missed it!', 'Whoops, all on the floor.', 'Binttu blinked. Zero.', 'Air ball, macha.'];
   const kinds = ['wrap', 'cup', 'bottle'];
   let total = 0, timer;
-  btn.addEventListener('click', () => {
-    const count = 5 + Math.floor(Math.random() * 10);           // 5 to 14 pieces fly each tap
-    const allMiss = Math.random() < 0.12;                       // sometimes every single one misses
+  const WRONG = ['Not there! Tap the BIN.', 'Trash everywhere. Aim for the BIN, macha.', 'Ayio, that’s littering. Try BIN.', 'Binttu is judging you. Tap BIN.'];
+  btn.addEventListener('click', (e) => {
+    const part = (e.target.closest('[data-part]') || {}).dataset?.part || 'bin';
+    const toBin = part === 'bin';
+    const count = 5 + Math.floor(Math.random() * 10);           // 5 to 14 pieces each tap
+    const allMiss = toBin && Math.random() < 0.1;               // even on BIN, sometimes all miss
+    const zr = zone.getBoundingClientRect();
+    const ox = e.clientX ? e.clientX - zr.left : zr.width * 0.3, oy = e.clientY ? e.clientY - zr.top : 80;
     let left = count, made = 0, missed = 0;
-    setPose(bin, 'wrapper');
+    setPose(bin, toBin ? 'wrapper' : 'shrug');
     for (let i = 0; i < count; i++) {
       const d = document.createElement('span');
-      const miss = allMiss || Math.random() < 0.2;
-      d.className = 'drop' + (miss ? ' missed' : '');
-      d.style.left = (3 + Math.random() * 72) + '%';
-      d.style.animationDelay = (i * 0.08).toFixed(2) + 's';
-      d.innerHTML = TRASH_SVG[kinds[Math.floor(Math.random() * 3)]];
+      const kind = TRASH_SVG[kinds[Math.floor(Math.random() * 3)]];
+      d.innerHTML = kind;
+      d.style.animationDelay = (i * 0.07).toFixed(2) + 's';
+      let miss;
+      if (toBin) {
+        miss = allMiss || Math.random() < 0.2;
+        d.className = 'drop' + (miss ? ' missed' : '');
+        d.style.left = (3 + Math.random() * 72) + '%';
+      } else {                                                   // flies off in every direction from where you tapped
+        miss = true;
+        d.className = 'drop scatter';
+        d.style.left = ox - 22 + 'px'; d.style.top = oy - 20 + 'px';
+        const ang = Math.random() * Math.PI * 2, dist = 300 + Math.random() * 500;
+        d.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+        d.style.setProperty('--dy', Math.sin(ang) * dist * 0.7 + 'px');
+        d.style.setProperty('--rot', (Math.random() * 1080 - 540) + 'deg');
+      }
       d.addEventListener('animationend', () => {
         d.remove(); left--;
         if (miss) missed++; else { made++; total++; }
-        if (!left) {                                            // this tap is done: say how it went
+        if (!left) {
           const line = SAYS.find(([max]) => total <= max)[1](total);
-          hint.textContent = made === 0 ? OOPS[Math.floor(Math.random() * OOPS.length)] + ` Still ${total}.`
+          hint.textContent = !toBin ? WRONG[Math.floor(Math.random() * WRONG.length)]
+            : made === 0 ? OOPS[Math.floor(Math.random() * OOPS.length)] + ` Still ${total}.`
             : missed ? `+${made}! Oops, ${missed} missed. ${line}` : `+${made}! ${line}`;
           clearTimeout(timer);
-          timer = setTimeout(() => setPose(bin, made === 0 ? 'shrug' : (total % 2 ? 'thumb' : 'self')), 120);
+          timer = setTimeout(() => setPose(bin, !toBin || made === 0 ? 'shrug' : (total % 2 ? 'thumb' : 'self')), 120);
         }
       });
       zone.appendChild(d);

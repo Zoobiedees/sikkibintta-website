@@ -9,6 +9,7 @@
   if (!band) return;
   const cv = band.querySelector('canvas'), ctx = cv.getContext('2d');
   const tex = new Image(); tex.src = 'assets/img/lanyard.jpg';
+  const back = new Image(); back.src = 'assets/img/lanyard-back.jpg';   // the inside/back of the lanyard
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W = 0, H = 0, dpr = 1, offset = 0, last = 0, raf = 0, visible = true;
 
@@ -43,8 +44,16 @@
         ctx.fillStyle = `rgba(1,1,1,${(1 - twist) * 0.35})`;             // shading as it turns
         ctx.fillRect(x, y - h / 2, step + 0.6, h);
       } else {
-        ctx.fillStyle = '#010101';                                          // the black back of the lanyard
-        ctx.fillRect(x, y - h / 2, step + 0.6, h);
+        if (back.complete && back.naturalWidth) {                           // the back of the lanyard (striped side)
+          const bs = ribbon / back.naturalHeight;
+          const ub = ((((x + offset) / bs) % back.naturalWidth) + back.naturalWidth) % back.naturalWidth;
+          ctx.drawImage(back, ub, 0, Math.max(1, step / bs), back.naturalHeight, x, y - h / 2, step + 0.6, h);
+          ctx.fillStyle = `rgba(1,1,1,${0.15 + (1 - Math.abs(twist)) * 0.3})`;
+          ctx.fillRect(x, y - h / 2, step + 0.6, h);
+        } else {
+          ctx.fillStyle = '#010101';
+          ctx.fillRect(x, y - h / 2, step + 0.6, h);
+        }
         ctx.fillStyle = 'rgba(250,246,237,0.55)';                           // thin edges so it shows on dark sections
         ctx.fillRect(x, y - h / 2, step + 0.6, 1.5);
         ctx.fillRect(x, y + h / 2 - 1.5, step + 0.6, 1.5);

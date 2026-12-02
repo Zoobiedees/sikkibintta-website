@@ -119,33 +119,101 @@
 </section>
 </main>
 
+<div class="book-modal" id="book" role="dialog" aria-modal="true" aria-label="Volunteer handbook">
+  <button class="book-close" type="button" aria-label="Close the handbook">×</button>
+  <div class="book-stage at-start" id="book-stage"></div>
+  <div class="book-single"><img id="book-single" src="assets/img/guide/p-01.jpg" alt="Handbook page 1"></div>
+  <div class="book-bar">
+    <button class="btn btn-cream" type="button" id="book-prev">Back</button>
+    <span class="count" id="book-count">Cover</span>
+    <button class="btn btn-yellow" type="button" id="book-next">Next</button>
+  </div>
+</div>
+
 <div id="footer-slot"></div>
 
 <script src="assets/js/common.js"></script>
 <script>
   /* ---- kit items: edit text here ---- */
   const KIT = [
-    { name: 'Volunteer tee', tag: 'Always', bg: 'var(--red)', fg: 'var(--cream)', img: 'assets/img/products/binit-tee-1.jpg', why: 'So people can tell you’re a volunteer at a glance. Streetwear, not a uniform: approachable, never official-looking.' },
+    { name: 'Volunteer tee', tag: 'Always', bg: 'var(--red)', fg: 'var(--cream)', img: 'assets/img/products/binit-tee-front.jpg', why: 'So people can tell you’re a volunteer at a glance. Streetwear, not a uniform: approachable, never official-looking.' },
     { name: 'Reusable tote', tag: 'Always', bg: 'var(--yellow)', fg: 'var(--black)', img: 'assets/img/products/karma-tote-1.jpg', why: 'Carries your gloves, grabber, water and guide. One bag you keep using, not another one to throw away.' },
     { name: 'Lanyard + ID card', tag: 'Always', bg: 'var(--blue)', fg: 'var(--cream)', img: 'assets/img/idcard-front.jpg', why: 'Says VOLUNTEER, big and clear. It shows who you are. It doesn’t make you an official or give you any authority.' },
-    { name: 'Pocket guide', tag: 'Always', bg: 'var(--white)', fg: 'var(--black)', icon: 'M16 14 L52 10 L60 66 L24 72 Z M24 26 L50 23 M26 38 L52 35 M28 50 L48 48', why: 'Cue cards with what to say, when to step back and what to skip. There’s a digital copy on your phone too.' },
+    { name: 'Pocket guide', guide: true, tag: 'Always', bg: 'var(--white)', fg: 'var(--black)', img: 'assets/img/guide/p-01.jpg', icon: 'M16 14 L52 10 L60 66 L24 72 Z M24 26 L50 23 M26 38 L52 35 M28 50 L48 48', why: 'Cue cards with what to say, when to step back and what to skip. There’s a digital copy on your phone too.' },
     { name: 'Gloves + grabber', tag: 'When needed', bg: 'var(--black)', fg: 'var(--cream)', icon: 'M14 70 L56 20 L62 12 L70 16 L64 24 L60 22 L18 74 Z M8 60 L20 72', why: 'Only for small, safe things like wrappers. Never anything sharp, wet, hot, glass or unknown. If in doubt, skip it.' }
   ];
   const grid = document.getElementById('kit-grid');
   grid.innerHTML = KIT.map((k, i) => `
-    <button class="kit-item reveal" type="button" aria-expanded="false" style="background:${k.bg};color:${k.fg}">
+    <button class="kit-item reveal" type="button" ${k.guide ? 'data-guide aria-haspopup="dialog"' : 'aria-expanded="false"'} style="background:${k.bg};color:${k.fg}">
       <span class="top">
         ${k.img ? `<img class="ico photo" src="${k.img}" alt="">` : `<svg class="ico" viewBox="0 0 80 80" aria-hidden="true"><path d="${k.icon}" fill="#FAF6ED" stroke="#010101" stroke-width="3.5" stroke-linejoin="round"/></svg>`}
       </span>
       <span class="name">${k.name}</span>
       <span class="why">${k.why}</span>
-      <span class="more">Why it’s in the kit</span>
+      <span class="more">${k.guide ? 'Read the guide' : 'Why it’s in the kit'}</span>
     </button>`).join('');
   grid.querySelectorAll('.kit-item').forEach((b) => b.addEventListener('click', () => {
+    if (b.hasAttribute('data-guide')) { openBook(b); return; }
     const open = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', open);
     b.querySelector('.more').textContent = open ? 'Seri macha' : 'Why it’s in the kit';
   }));
+
+  /* ---- pocket guide: flip-through handbook ---- */
+  const PAGES = Array.from({ length: 12 }, (_, i) => `assets/img/guide/p-${String(i + 1).padStart(2, '0')}.jpg`);
+  const book = document.getElementById('book'), stage = document.getElementById('book-stage');
+  const single = document.getElementById('book-single'), countEl = document.getElementById('book-count');
+  const leaves = [];
+  for (let i = 0; i < PAGES.length; i += 2) {
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf';
+    leaf.innerHTML = `<div class="pg front"><img src="${PAGES[i]}" alt="Handbook page ${i + 1}"></div><div class="pg back"><img src="${PAGES[i + 1]}" alt="Handbook page ${i + 2}"></div>`;
+    stage.appendChild(leaf); leaves.push(leaf);
+  }
+  let flipped = 0, page = 0, lastFocus = null;
+  const mobile = () => window.matchMedia('(max-width: 767px)').matches;
+  function renderBook() {
+    leaves.forEach((l, i) => {
+      l.classList.toggle('flipped', i < flipped);
+      l.style.zIndex = i < flipped ? i + 1 : leaves.length - i + 1;   // keeps the right page on top
+    });
+    stage.classList.toggle('at-start', flipped === 0);
+    stage.classList.toggle('at-end', flipped === leaves.length);
+    if (mobile()) countEl.textContent = page === 0 ? 'Cover' : `Page ${page + 1} of ${PAGES.length}`;
+    else countEl.textContent = flipped === 0 ? 'Cover' : flipped === leaves.length ? 'The end' : `Pages ${flipped * 2}–${flipped * 2 + 1}`;
+    const atStart = mobile() ? page === 0 : flipped === 0, atEnd = mobile() ? page === PAGES.length - 1 : flipped === leaves.length;
+    document.getElementById('book-prev').disabled = atStart;
+    document.getElementById('book-next').textContent = atEnd ? 'Start over' : 'Next';
+  }
+  function turn(dir) {
+    if (mobile()) {
+      const next = page + dir;
+      if (next < 0) return;
+      const target = next >= PAGES.length ? 0 : next;
+      single.classList.add('turn');
+      setTimeout(() => { page = target; single.src = PAGES[page]; single.alt = `Handbook page ${page + 1}`; single.classList.remove('turn'); renderBook(); }, 280);
+    } else {
+      if (dir > 0 && flipped === leaves.length) { flipped = 0; renderBook(); return; }
+      flipped = Math.max(0, Math.min(leaves.length, flipped + dir)); renderBook();
+    }
+  }
+  window.openBook = (from) => { lastFocus = from; book.classList.add('open'); document.body.style.overflow = 'hidden'; renderBook(); book.querySelector('.book-close').focus(); };
+  const closeBook = () => { book.classList.remove('open'); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); };
+  book.querySelector('.book-close').addEventListener('click', closeBook);
+  book.addEventListener('click', (e) => { if (e.target === book) closeBook(); });
+  document.getElementById('book-prev').addEventListener('click', () => turn(-1));
+  document.getElementById('book-next').addEventListener('click', () => turn(1));
+  leaves.forEach((l, i) => l.addEventListener('click', () => turn(i < flipped ? -1 : 1)));
+  single.addEventListener('click', (e) => turn(e.offsetX < single.clientWidth / 2 ? -1 : 1));
+  document.addEventListener('keydown', (e) => {
+    if (!book.classList.contains('open')) return;
+    if (e.key === 'Escape') closeBook();
+    if (e.key === 'ArrowRight') turn(1);
+    if (e.key === 'ArrowLeft') turn(-1);
+  });
+  let sx = null;
+  book.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  book.addEventListener('touchend', (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1); sx = null; });
 
   /* ---- session steps ---- */
   const STEPS = [
