@@ -21,7 +21,7 @@
   const replayBtn = intro.querySelector('[data-replay]');
 
   // logo piece positions (fractions of the wordmark width) and height/width ratio
-  const LOGO = { aspect: 0.2651, sikki: [0, 0.3924], bin: [0.3914, 0.3192], tta: [0.7071, 0.2929] };
+  const LOGO = { aspect: 0.2589, sikki: [0, 0.3924], bin: [0.3914, 0.3192], tta: [0.6908, 0.3092] };
   // Binttu poses: [file, share of image width that is the bin body, height/width, where the body starts]
   const POSE = {
     wave: ['assets/img/bintu-wave.png', 0.607, 548 / 700, 52 / 700],

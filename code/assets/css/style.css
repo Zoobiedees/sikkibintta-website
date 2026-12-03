@@ -194,7 +194,8 @@ h1, h2, h3, .head {
 .intro.playing .hint { opacity: 1; animation: pop .5s both; }
 .intro.playing .hint::after { animation: line .8s .3s ease-out forwards; }
 .ayio, .final-logo { position: absolute; left: 0; top: 0; z-index: 4; opacity: 0; pointer-events: none; }
-.ayio { color: var(--red); line-height: 1; white-space: nowrap; }
+.ayio { color: var(--red); line-height: 1; white-space: nowrap; letter-spacing: -0.07em; }
+.rain-btn [data-part=ayio] { letter-spacing: -0.07em; }
 .final-logo { height: auto; }
 .intro.finale .bintu { animation: out .35s ease-in forwards; }
 .intro.finale .piece.back { animation: pop .6s cubic-bezier(.3,1.6,.5,1) .2s both; }
